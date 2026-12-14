@@ -43,6 +43,7 @@ public class SavedRecipesController {
             for (Recipe recipe : savedRecipes) {
                 cardContainer.getChildren().add(buildSavedCard(recipe));
             }
+            RecipeCardFactory.animateCardsEntrance(cardContainer.getChildren());
         } catch (SQLException e) {
             e.printStackTrace();
             UIHelper.showToast(cardContainer, "Failed to load saved recipes.", true);

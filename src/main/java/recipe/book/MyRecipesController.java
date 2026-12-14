@@ -52,6 +52,7 @@ public class MyRecipesController {
             for (Recipe recipe : userRecipes) {
                 cardContainer.getChildren().add(buildUserRecipeCard(recipe));
             }
+            RecipeCardFactory.animateCardsEntrance(cardContainer.getChildren());
         } catch (SQLException e) {
             e.printStackTrace();
             UIHelper.showToast(cardContainer, "Failed to load your recipes.", true);
