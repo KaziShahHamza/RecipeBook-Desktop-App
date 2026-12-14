@@ -18,6 +18,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import recipe.book.dao.RecipeDAO;
+import recipe.book.util.UIHelper;
 
 public class RecipeCardsController {
     private final RecipeDAO recipeDAO = new RecipeDAO();
@@ -241,9 +242,7 @@ card.getChildren().add(actionRow);
     @FXML
     private void handleLogin(ActionEvent event) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("Login.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
+            UIHelper.switchScene(event, "/recipe/book/login.fxml", "RecipeBook Login");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -252,13 +251,8 @@ card.getChildren().add(actionRow);
     @FXML
     private void handleLogout(ActionEvent event) {
         Session.logout();
-        // Refresh the page after logout to update view
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("recipescards.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("All Recipes");
-            stage.show();
+            UIHelper.switchScene(event, "/recipe/book/recipescards.fxml", "All Recipes");
         } catch (IOException e) {
             e.printStackTrace();
         }

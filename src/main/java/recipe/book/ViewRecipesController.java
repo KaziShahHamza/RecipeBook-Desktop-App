@@ -26,6 +26,7 @@ import javafx.collections.transformation.SortedList;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 import recipe.book.dao.RecipeDAO;
+import recipe.book.util.UIHelper;
 
 public class ViewRecipesController {
     @FXML private TableView<Recipe> recipeTable;
@@ -179,11 +180,13 @@ public class ViewRecipesController {
     @FXML
     private void handleBack(ActionEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("dashboard.fxml"));
-            Parent root = loader.load();
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.show();
+            if (Session.loggedInUserId != -1) {
+                Dashboard2Controller controller = UIHelper.switchScene(
+                        event, "/recipe/book/dashboard2.fxml", "Dashboard - " + Session.loggedInUsername);
+                controller.setUser(Session.loggedInUserId, Session.loggedInUsername);
+            } else {
+                UIHelper.switchScene(event, "/recipe/book/login.fxml", "RecipeBook Login");
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
