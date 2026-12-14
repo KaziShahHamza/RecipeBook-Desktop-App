@@ -8,6 +8,8 @@ import javafx.animation.ScaleTransition;
 import javafx.animation.SequentialTransition;
 import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -15,6 +17,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -180,6 +183,34 @@ public final class UIHelper {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    /**
+     * Creates a styled empty-state placeholder box for views with no matching items.
+     *
+     * @param title    primary heading text
+     * @param subtitle secondary guidance text
+     * @return a centered {@link VBox} ready to be placed inside a container
+     */
+    public static VBox createEmptyState(String title, String subtitle) {
+        Label titleLabel = new Label(title);
+        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #A04000;");
+
+        Label subtitleLabel = new Label(subtitle);
+        subtitleLabel.setWrapText(true);
+        subtitleLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6E4B3A;");
+
+        VBox box = new VBox(6, titleLabel, subtitleLabel);
+        box.setAlignment(Pos.CENTER);
+        box.setPadding(new Insets(24, 32, 24, 32));
+        box.setStyle(
+                "-fx-background-color: #FFF9F0;"
+                + "-fx-border-color: #E59866;"
+                + "-fx-border-style: dashed;"
+                + "-fx-border-radius: 10;"
+                + "-fx-background-radius: 10;"
+        );
+        return box;
     }
 
     /**

@@ -1,7 +1,9 @@
 package recipe.book;
 
 import java.io.IOException;
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
+import javafx.util.Duration;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
@@ -39,10 +41,12 @@ public class RecipeCardsController {
     @FXML
     private Button logoutButton;
     
+    private final PauseTransition searchDebounce = new PauseTransition(Duration.millis(180));
+
     @FXML private void initialize() {
         if (Session.isLoggedIn()) {
             backButton.setText("Back to Home");
-            usernameLabel.setText("👤 " + Session.loggedInUsername);
+            usernameLabel.setText("User: " + Session.loggedInUsername);
             usernameLabel.setVisible(true);
             loginButton.setVisible(false);
             logoutButton.setVisible(true);
@@ -52,7 +56,11 @@ public class RecipeCardsController {
             logoutButton.setVisible(false);
             backButton.setText("Back to Login");
         }
-        
+
+        // Trigger live filtering after a short pause while typing in the search field.
+        searchDebounce.setOnFinished(e -> applyFilters());
+        searchField.textProperty().addListener((obs, oldVal, newVal) -> searchDebounce.playFromStart());
+
         loadRecipeCards();
     }
 
@@ -66,6 +74,13 @@ public class RecipeCardsController {
     }
 
     private void renderRecipes(List<Recipe> recipes) {
+        cardContainer.getChildren().clear();
+        if (recipes.isEmpty()) {
+            cardContainer.getChildren().add(UIHelper.createEmptyState(
+                    "No matching recipes found",
+                    "Try adjusting your search or filter criteria."));
+            return;
+        }
         for (Recipe r : recipes) {
             VBox card = createRecipeCard(
                     r.getId(), r.getName(), r.getDescription(), r.getCategory(),
@@ -223,21 +238,16 @@ public class RecipeCardsController {
     
     @FXML
     private void handleSearch(ActionEvent event) {
-        String searchTerm = searchField.getText().trim();
-        cardContainer.getChildren().clear();
-
-        try {
-            renderRecipes(recipeDAO.findByNameContaining(searchTerm));
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        applyFilters();
     }
 
     @FXML
     private void handleFilter(ActionEvent event) {
-        cardContainer.getChildren().clear();
+        applyFilters();
+    }
 
-        String searchTerm = searchField.getText().trim();
+    private void applyFilters() {
+        String searchTerm = searchField.getText() == null ? "" : searchField.getText().trim();
 
         List<String> selectedCategories = new ArrayList<>();
         if (catBreakfast.isSelected()) selectedCategories.add("Breakfast");
@@ -254,16 +264,26 @@ public class RecipeCardsController {
         if (budget250.isSelected()) selectedBudgets.add("250–500");
         if (budget500.isSelected()) selectedBudgets.add("500+");
 
-        String minTimeStr = minTimeField.getText().trim();
-        String maxTimeStr = maxTimeField.getText().trim();
-        Integer minTime = minTimeStr.isEmpty() ? null : Integer.parseInt(minTimeStr);
-        Integer maxTime = maxTimeStr.isEmpty() ? null : Integer.parseInt(maxTimeStr);
+        Integer minTime = parseOptionalInt(minTimeField.getText());
+        Integer maxTime = parseOptionalInt(maxTimeField.getText());
 
         try {
             renderRecipes(recipeDAO.findFiltered(
                     searchTerm, selectedCategories, selectedDifficulties, selectedBudgets, minTime, maxTime));
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    private Integer parseOptionalInt(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            UIHelper.showToast(cardContainer, "Cooking time must be a valid number.", true);
+            return null;
         }
     }
 

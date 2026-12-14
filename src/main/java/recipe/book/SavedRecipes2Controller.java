@@ -46,6 +46,13 @@ public class SavedRecipes2Controller {
 
         cardContainer.getChildren().clear();
 
+        if (savedRecipes.isEmpty()) {
+            cardContainer.getChildren().add(UIHelper.createEmptyState(
+                    "No saved recipes yet",
+                    "Browse recipes and click Save to build your collection."));
+            return;
+        }
+
         for (Recipe recipe : savedRecipes) {
             cardContainer.getChildren().add(createRecipeCard(recipe));
         }

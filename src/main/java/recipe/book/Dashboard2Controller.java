@@ -217,7 +217,14 @@ public class Dashboard2Controller  {
         cardContainer.getChildren().clear();
 
         try {
-            for (Recipe recipe : recipeDAO.findByUserId(userId)) {
+            List<Recipe> userRecipes = recipeDAO.findByUserId(userId);
+            if (userRecipes.isEmpty()) {
+                cardContainer.getChildren().add(UIHelper.createEmptyState(
+                        "No recipes yet",
+                        "Use the form on the left to add your first recipe."));
+                return;
+            }
+            for (Recipe recipe : userRecipes) {
                 VBox card = createRecipeCard(recipe);
                 cardContainer.getChildren().add(card);
             }
