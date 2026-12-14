@@ -4,10 +4,7 @@ A modern personal and social recipe management desktop application built with **
 
 ---
 
-## Screenshots
-
-### Login (Split-Screen Editorial)
-![Login](docs/screenshots/login.png)
+## App UI
 
 ### Browse All Recipes
 ![Browse All Recipes](docs/screenshots/browse.png)
@@ -23,6 +20,10 @@ A modern personal and social recipe management desktop application built with **
 
 ### Saved Recipes
 ![Saved Recipes](docs/screenshots/saved.png)
+
+### Login Page
+![Login](docs/screenshots/login.png)
+
 
 ---
 
