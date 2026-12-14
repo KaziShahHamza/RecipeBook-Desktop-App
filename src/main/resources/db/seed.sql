@@ -19,7 +19,7 @@ INSERT IGNORE INTO recipes (id, user_id, name, ingredients, description, categor
         '250–500',
         45,
         'Medium',
-        'ff060ad4-316a-452d-8fcc-82a938690913_Bhuna-khichuri-recipe.jpg'
+        'bhuna-khichuri-recipe-2.jpg'
     ),
     (
         2,
@@ -31,7 +31,7 @@ INSERT IGNORE INTO recipes (id, user_id, name, ingredients, description, categor
         '500+',
         40,
         'Medium',
-        '18ba8738-6058-4b31-8b23-1a4d6d8a9101_Tandoori-Chicken-Pizza-B-2.jpg'
+        'tandoori-chicken-pizza-b-2.jpg'
     ),
     (
         3,
@@ -43,7 +43,7 @@ INSERT IGNORE INTO recipes (id, user_id, name, ingredients, description, categor
         '500+',
         35,
         'Hard',
-        'f6d073e0-1b8c-4bb4-a8d4-f6e3c6bc1cd4_Chingri-Malaikari-FQ-3-5751.jpg'
+        'chingri-malaikari-fq-3-5751.jpg'
     ),
     (
         4,
@@ -55,7 +55,7 @@ INSERT IGNORE INTO recipes (id, user_id, name, ingredients, description, categor
         '500+',
         30,
         'Medium',
-        '11e45329-851f-4c46-a245-0ebccedef420_A_photo_of_popular_Bengali_dish_Sorshe_Ilish_served_traditionally.jpg'
+        'a-photo-of-popular-bengali-dish-sorshe-ilish-served-traditionally.jpg'
     ),
     (
         5,
@@ -67,7 +67,7 @@ INSERT IGNORE INTO recipes (id, user_id, name, ingredients, description, categor
         '100–250',
         15,
         'Easy',
-        '989e1ebe-6ca9-43d6-899b-e352388a942c_pizza-sandwich-recipe.jpg'
+        'pizza-sandwich-recipe.jpg'
     );
 
 INSERT IGNORE INTO saved_recipes (user_id, recipe_id) VALUES
