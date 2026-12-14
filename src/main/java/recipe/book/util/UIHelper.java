@@ -28,12 +28,44 @@ import javafx.util.Duration;
  */
 public final class UIHelper {
 
+    public static final double WINDOW_WIDTH = 1000.0;
+    public static final double WINDOW_HEIGHT = 700.0;
+    private static final double MIN_WINDOW_WIDTH = 900.0;
+    private static final double MIN_WINDOW_HEIGHT = 620.0;
+    private static final String THEME_CSS = "/recipe/book/app-theme.css";
+
     private static final double SCENE_FADE_MS = 220.0;
     private static final double TOAST_FADE_MS = 200.0;
     private static final double TOAST_HOLD_SECONDS = 2.0;
 
     private UIHelper() {
         // Utility class; prevent instantiation.
+    }
+
+    /**
+     * Applies uniform minimum dimensions and centers the primary stage.
+     *
+     * @param stage the application stage to configure
+     */
+    public static void configureStage(Stage stage) {
+        stage.setMinWidth(MIN_WINDOW_WIDTH);
+        stage.setMinHeight(MIN_WINDOW_HEIGHT);
+        stage.centerOnScreen();
+    }
+
+    /**
+     * Attaches the shared {@code app-theme.css} stylesheet to a scene if not already present.
+     *
+     * @param scene the scene to style
+     */
+    public static void applyTheme(Scene scene) {
+        URL themeUrl = UIHelper.class.getResource(THEME_CSS);
+        if (themeUrl != null) {
+            String externalForm = themeUrl.toExternalForm();
+            if (!scene.getStylesheets().contains(externalForm)) {
+                scene.getStylesheets().add(externalForm);
+            }
+        }
     }
 
     /**
@@ -72,9 +104,14 @@ public final class UIHelper {
         Parent root = loader.load();
         Stage stage = (Stage) sourceNode.getScene().getWindow();
 
-        // Fade in the new root node to avoid an abrupt scene swap.
+        // Preserve the current window dimensions so switching views never jumps or resizes.
+        double width = sourceNode.getScene().getWidth() > 0 ? sourceNode.getScene().getWidth() : WINDOW_WIDTH;
+        double height = sourceNode.getScene().getHeight() > 0 ? sourceNode.getScene().getHeight() : WINDOW_HEIGHT;
+
         root.setOpacity(0.0);
-        stage.setScene(new Scene(root));
+        Scene newScene = new Scene(root, width, height);
+        applyTheme(newScene);
+        stage.setScene(newScene);
         if (title != null && !title.isEmpty()) {
             stage.setTitle(title);
         }
