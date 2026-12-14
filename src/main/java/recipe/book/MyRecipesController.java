@@ -59,7 +59,11 @@ public class MyRecipesController {
     }
 
     private VBox buildUserRecipeCard(Recipe recipe) {
-        VBox card = RecipeCardFactory.createBaseCard(recipe, "dashboard2", 12, 270);
+        VBox card = RecipeCardFactory.createCard(recipe, r -> {
+            if (shell != null) {
+                shell.showRecipeDetails(r, shell::showMyRecipes);
+            }
+        });
 
         Button editBtn = new Button("Edit");
         editBtn.getStyleClass().add("ghost-button");

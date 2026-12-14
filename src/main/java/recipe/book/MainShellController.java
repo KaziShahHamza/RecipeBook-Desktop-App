@@ -83,6 +83,41 @@ public class MainShellController {
         }
     }
 
+    /**
+     * Displays the Browse All Recipes view inside the content viewport.
+     */
+    public void showBrowse() {
+        setActiveNav(navBrowseBtn);
+        BrowseRecipesController controller = loadIntoContent("/recipe/book/BrowseRecipesView.fxml");
+        if (controller != null) {
+            controller.setShell(this);
+        }
+    }
+
+    /**
+     * Displays the Saved Recipes view inside the content viewport.
+     */
+    public void showSaved() {
+        setActiveNav(navSavedBtn);
+        SavedRecipesController controller = loadIntoContent("/recipe/book/SavedRecipesView.fxml");
+        if (controller != null) {
+            controller.setShell(this);
+        }
+    }
+
+    /**
+     * Displays Recipe Details inline inside the content viewport with a back callback.
+     *
+     * @param recipe the recipe to display
+     * @param onBack action executed when the user clicks Back
+     */
+    public void showRecipeDetails(Recipe recipe, Runnable onBack) {
+        RecipeDetailsViewController controller = loadIntoContent("/recipe/book/RecipeDetailsView.fxml");
+        if (controller != null) {
+            controller.setRecipe(recipe, onBack);
+        }
+    }
+
     @FXML
     private void handleNavMyRecipes(ActionEvent event) {
         showMyRecipes();
@@ -95,20 +130,12 @@ public class MainShellController {
 
     @FXML
     private void handleNavBrowse(ActionEvent event) {
-        try {
-            UIHelper.switchScene(event, "/recipe/book/recipescards.fxml", "Browse Recipes");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        showBrowse();
     }
 
     @FXML
     private void handleNavSaved(ActionEvent event) {
-        try {
-            UIHelper.switchScene(event, "/recipe/book/SavedRecipes2.fxml", "Saved Recipes");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        showSaved();
     }
 
     @FXML
