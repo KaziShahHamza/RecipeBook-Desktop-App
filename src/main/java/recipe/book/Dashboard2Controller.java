@@ -144,12 +144,14 @@ public class Dashboard2Controller  {
                 recipeDAO.insert(userId, newRecipe);
                 statusLabel.setText("Recipe saved successfully.");
                 statusLabel.setStyle("-fx-text-fill: green;");
+                UIHelper.showToast(cardContainer, "Recipe saved successfully!");
             } else {
                 Recipe updated = new Recipe(selectedRecipe.getId(), name, ingredients, description,
                         category, budget, cookingTime, difficulty, selectedRecipe.getImageFile());
                 recipeDAO.update(updated);
                 statusLabel.setText("Recipe updated: " + name);
                 statusLabel.setStyle("-fx-text-fill: green;");
+                UIHelper.showToast(cardContainer, "Recipe updated!");
             }
 
             clearForm();
@@ -194,24 +196,16 @@ public class Dashboard2Controller  {
     private void handleLogout(ActionEvent event) {
         try {
             Session.logout();
-            Parent root = FXMLLoader.load(getClass().getResource("login.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("Login");
-            stage.show();
+            UIHelper.switchScene(event, "/recipe/book/login.fxml", "Login");
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
-    
+
     @FXML
     private void handleViewRecipes(ActionEvent event) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("recipescards.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("View Recipes");
-            stage.show();
+            UIHelper.switchScene(event, "/recipe/book/recipescards.fxml", "View Recipes");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -242,10 +236,12 @@ public class Dashboard2Controller  {
 
         Button editBtn = new Button("Edit");
         editBtn.setStyle("-fx-background-color: #F39C12; -fx-text-fill: white; -fx-font-weight: bold;");
+        UIHelper.applyButtonFeedback(editBtn);
         editBtn.setOnAction(e -> loadRecipeIntoForm(recipe));
 
         Button deleteBtn = new Button("Delete");
         deleteBtn.setStyle("-fx-background-color: #A04000; -fx-text-fill: white; -fx-font-weight: bold;");
+        UIHelper.applyButtonFeedback(deleteBtn);
         deleteBtn.setOnAction(e -> deleteRecipe(recipe));
 
         HBox buttonBox = new HBox(10, editBtn, deleteBtn);
@@ -285,6 +281,7 @@ public class Dashboard2Controller  {
             recipeDAO.deleteById(recipe.getId());
             statusLabel.setText("Recipe deleted: " + recipe.getName());
             statusLabel.setStyle("-fx-text-fill: green;");
+            UIHelper.showToast(cardContainer, "Recipe deleted: " + recipe.getName());
             loadRecipeCards();
         } catch (SQLException e) {
             e.printStackTrace();

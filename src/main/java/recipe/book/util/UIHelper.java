@@ -2,26 +2,40 @@ package recipe.book.util;
 
 import java.io.IOException;
 import java.net.URL;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.SequentialTransition;
 import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.stage.Popup;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
- * Shared JavaFX UI helper for scene navigation, alert dialogs, and text formatting.
+ * Shared JavaFX UI helper for scene navigation, toast notifications,
+ * button micro-interactions, alert dialogs, and text formatting.
  */
 public final class UIHelper {
+
+    private static final double SCENE_FADE_MS = 220.0;
+    private static final double TOAST_FADE_MS = 200.0;
+    private static final double TOAST_HOLD_SECONDS = 2.0;
 
     private UIHelper() {
         // Utility class; prevent instantiation.
     }
 
     /**
-     * Loads an FXML view, replaces the current window's scene, and returns the
-     * loaded controller instance.
+     * Loads an FXML view, replaces the current window's scene with a smooth fade-in,
+     * and returns the loaded controller instance.
      *
      * @param event    the triggering JavaFX event whose source belongs to the active stage
      * @param fxmlPath classpath path to the FXML file (e.g. {@code "/recipe/book/login.fxml"})
@@ -36,8 +50,8 @@ public final class UIHelper {
     }
 
     /**
-     * Loads an FXML view, replaces the stage scene associated with {@code sourceNode},
-     * and returns the loaded controller instance.
+     * Loads an FXML view, replaces the stage scene associated with {@code sourceNode}
+     * with a smooth fade-in transition, and returns the loaded controller instance.
      *
      * @param sourceNode any node currently attached to the target {@link Stage}
      * @param fxmlPath   classpath path to the FXML file
@@ -54,12 +68,103 @@ public final class UIHelper {
         FXMLLoader loader = new FXMLLoader(resource);
         Parent root = loader.load();
         Stage stage = (Stage) sourceNode.getScene().getWindow();
+
+        // Fade in the new root node to avoid an abrupt scene swap.
+        root.setOpacity(0.0);
         stage.setScene(new Scene(root));
         if (title != null && !title.isEmpty()) {
             stage.setTitle(title);
         }
         stage.show();
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(SCENE_FADE_MS), root);
+        fadeIn.setFromValue(0.0);
+        fadeIn.setToValue(1.0);
+        fadeIn.play();
+
         return loader.getController();
+    }
+
+    /**
+     * Displays a non-blocking toast notification at the bottom-center of the stage.
+     *
+     * @param sourceNode any node attached to the active stage
+     * @param message    short notification text to display
+     */
+    public static void showToast(Node sourceNode, String message) {
+        showToast(sourceNode, message, false);
+    }
+
+    /**
+     * Displays a non-blocking toast notification at the bottom-center of the stage.
+     *
+     * @param sourceNode any node attached to the active stage
+     * @param message    short notification text to display
+     * @param isError    true to style the toast as an error banner, false for success/info
+     */
+    public static void showToast(Node sourceNode, String message, boolean isError) {
+        if (sourceNode == null || sourceNode.getScene() == null || sourceNode.getScene().getWindow() == null) {
+            return;
+        }
+        Stage stage = (Stage) sourceNode.getScene().getWindow();
+
+        Label toastLabel = new Label(message);
+        String bgColor = isError ? "#C0392B" : "#2E4053";
+        toastLabel.setStyle(
+                "-fx-background-color: " + bgColor + ";"
+                + "-fx-text-fill: white;"
+                + "-fx-font-size: 13px;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 10 20;"
+                + "-fx-background-radius: 20;"
+                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.28), 10, 0, 0, 3);"
+        );
+        toastLabel.setOpacity(0.0);
+
+        Popup popup = new Popup();
+        popup.setAutoFix(true);
+        popup.setAutoHide(true);
+        popup.getContent().add(toastLabel);
+        popup.show(stage);
+
+        // Position bottom-center relative to the stage after layout calculates width.
+        double x = stage.getX() + (stage.getWidth() - toastLabel.getWidth()) / 2.0;
+        double y = stage.getY() + stage.getHeight() - 75.0;
+        popup.setX(x);
+        popup.setY(y);
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(TOAST_FADE_MS), toastLabel);
+        fadeIn.setFromValue(0.0);
+        fadeIn.setToValue(1.0);
+
+        PauseTransition hold = new PauseTransition(Duration.seconds(TOAST_HOLD_SECONDS));
+
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(TOAST_FADE_MS), toastLabel);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+
+        SequentialTransition sequence = new SequentialTransition(fadeIn, hold, fadeOut);
+        sequence.setOnFinished(e -> popup.hide());
+        sequence.play();
+    }
+
+    /**
+     * Adds subtle press/release scale micro-interaction and hand cursor to a button.
+     *
+     * @param button the button to enhance
+     */
+    public static void applyButtonFeedback(Button button) {
+        button.setCursor(Cursor.HAND);
+        button.setOnMousePressed(e -> animateScale(button, 0.95, 80));
+        button.setOnMouseReleased(e -> animateScale(button, 1.0, 100));
+        button.setOnMouseExited(e -> animateScale(button, 1.0, 100));
+    }
+
+    private static void animateScale(Node node, double targetScale, double durationMs) {
+        ScaleTransition st = new ScaleTransition(Duration.millis(durationMs), node);
+        st.setToX(targetScale);
+        st.setToY(targetScale);
+        st.play();
     }
 
     /**

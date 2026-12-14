@@ -1,22 +1,24 @@
 package recipe.book;
 
 import java.io.IOException;
-import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.*;
-import javafx.stage.Stage;
-import javafx.scene.Node;
-
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.VBox;
 import recipe.book.dao.RecipeDAO;
+import recipe.book.util.RecipeCardFactory;
+import recipe.book.util.UIHelper;
 
+/**
+ * Controller for the user's Saved Recipes view.
+ */
 public class SavedRecipes2Controller {
 
     @FXML
@@ -45,119 +47,46 @@ public class SavedRecipes2Controller {
         cardContainer.getChildren().clear();
 
         for (Recipe recipe : savedRecipes) {
-            VBox card = createRecipeCard(
-                recipe.getId(),
-                recipe.getName(),
-                recipe.getDescription(),
-                recipe.getCategory(),
-                recipe.getBudget(),
-                recipe.getCookingTime(),
-                recipe.getDifficulty(),
-                recipe.getIngredients(),
-                recipe.getImageFile()
-            );
-            cardContainer.getChildren().add(card);
+            cardContainer.getChildren().add(createRecipeCard(recipe));
         }
     }
 
-    private VBox createRecipeCard(int id, String name, String description, String category, String budget, int time, String difficulty, String ingredients, String imageFile) {
-        VBox card = new VBox(6);
-        card.setPadding(new Insets(10));
-        card.setPrefSize(200, 200);
-        card.setStyle("""
-            -fx-background-color: #ffffff;
-            -fx-border-color: #D35400;
-            -fx-border-radius: 10;
-            -fx-background-radius: 10;
-            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 4, 0, 2, 2);
-        """);
-
-        Label nameLabel = new Label(name);
-        nameLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #A04000;");
-
-        Label descLabel = new Label(shorten(description, 80));
-        descLabel.setWrapText(true);
-        descLabel.setStyle("-fx-text-fill: #4E342E;");
-
-        Label categoryLabel = new Label("Category: " + (category != null ? category : "N/A"));
-        Label budgetLabel = new Label("Budget: " + (budget != null ? budget : "N/A"));
-        Label timeLabel = new Label("Time: " + time + " min");
-        Label difficultyLabel = new Label("Difficulty: " + (difficulty != null ? difficulty : "N/A"));
-        Label ingredientsLabel = new Label(ingredients);
-
-        for (Label lbl : List.of(categoryLabel, budgetLabel, timeLabel, difficultyLabel, ingredientsLabel)) {
-            lbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #4E342E;");
-        }
+    private VBox createRecipeCard(Recipe recipe) {
+        VBox card = RecipeCardFactory.createBaseCard(recipe, "saved", 10, 200);
 
         Button unsaveBtn = new Button("Unsave");
         unsaveBtn.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white; -fx-font-weight: bold;");
+        UIHelper.applyButtonFeedback(unsaveBtn);
         unsaveBtn.setOnAction(e -> {
-            unsaveRecipe(id);
-            loadSavedRecipeCards(); // Refresh cards
+            unsaveRecipe(recipe.getId());
+            loadSavedRecipeCards();
         });
 
         VBox.setMargin(unsaveBtn, new Insets(5, 0, 0, 0));
-
-        card.getChildren().addAll(
-            nameLabel, descLabel, categoryLabel, budgetLabel, timeLabel, difficultyLabel, ingredientsLabel, unsaveBtn
-        );
-
-        card.setOnMouseClicked(event -> {
-            if (!event.getTarget().equals(unsaveBtn)) {
-                showRecipeDetails(new Recipe(id, name, ingredients, description, category, budget, time, difficulty, imageFile), event);
-            }
-        });
-
+        card.getChildren().add(unsaveBtn);
         return card;
-    }
-
-    private void showRecipeDetails(Recipe recipe, MouseEvent event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("RecipeDetails.fxml"));
-            Parent detailRoot = loader.load();
-
-            RecipeDetailsController controller = loader.getController();
-            controller.setRecipe(recipe, "saved");
-
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(detailRoot));
-            stage.setTitle("Recipe Details - " + recipe.getName());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
     private void unsaveRecipe(int recipeId) {
         try {
             recipeDAO.unsaveRecipe(Session.loggedInUserId, recipeId);
             statusLabel.setText("Recipe unsaved.");
+            UIHelper.showToast(cardContainer, "Recipe removed from saved.");
         } catch (SQLException e) {
             e.printStackTrace();
             statusLabel.setText("Failed to unsave recipe.");
+            UIHelper.showToast(cardContainer, "Failed to unsave recipe.", true);
         }
     }
-    
+
     @FXML
-    private void handleBack(javafx.event.ActionEvent event) {
+    private void handleBack(ActionEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("dashboard2.fxml"));
-            Parent root = loader.load();
-
-            Dashboard2Controller controller = loader.getController();
-            controller.setUser(Session.loggedInUserId, Session.loggedInUsername); // Optional if needed
-
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("Dashboard");
-            stage.show();
+            Dashboard2Controller controller = UIHelper.switchScene(
+                    event, "/recipe/book/dashboard2.fxml", "Dashboard");
+            controller.setUser(Session.loggedInUserId, Session.loggedInUsername);
         } catch (IOException e) {
             e.printStackTrace();
         }
-    }
-
-
-    private String shorten(String text, int maxLength) {
-        if (text == null) return "";
-        return text.length() <= maxLength ? text : text.substring(0, maxLength) + "...";
     }
 }

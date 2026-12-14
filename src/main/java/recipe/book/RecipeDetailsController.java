@@ -4,14 +4,10 @@ import java.io.File;
 import java.io.IOException;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.stage.Stage;
+import recipe.book.util.UIHelper;
 
 public class RecipeDetailsController {
 
@@ -46,27 +42,15 @@ public class RecipeDetailsController {
     @FXML
     private void handleBack(ActionEvent event) {
         try {
-            FXMLLoader loader;
-            Parent root;
-
-            if (previousPage.equals("dashboard2")) {
-                loader = new FXMLLoader(getClass().getResource("dashboard2.fxml"));
-                root = loader.load();
-                Dashboard2Controller controller = loader.getController();
+            if ("dashboard2".equals(previousPage)) {
+                Dashboard2Controller controller = UIHelper.switchScene(
+                        event, "/recipe/book/dashboard2.fxml", "Dashboard");
                 controller.setUser(Session.loggedInUserId, Session.loggedInUsername);
-            } else if (previousPage.equals("recipescards")) {
-                loader = new FXMLLoader(getClass().getResource("recipescards.fxml"));
-                root = loader.load();
+            } else if ("recipescards".equals(previousPage)) {
+                UIHelper.switchScene(event, "/recipe/book/recipescards.fxml", "All Recipes");
             } else {
-                loader = new FXMLLoader(getClass().getResource("SavedRecipes2.fxml"));
-                root = loader.load();
-            } 
-
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("Back");
-            stage.show();
-
+                UIHelper.switchScene(event, "/recipe/book/SavedRecipes2.fxml", "Saved Recipes");
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }

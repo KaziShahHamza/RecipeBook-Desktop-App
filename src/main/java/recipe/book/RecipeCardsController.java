@@ -92,8 +92,9 @@ public class RecipeCardsController {
             } else {
                 saveBtn.setText("Save");
                 saveBtn.setStyle("-fx-background-color: #28B463; -fx-text-fill: white; -fx-font-weight: bold;");
+                UIHelper.applyButtonFeedback(saveBtn);
                 saveBtn.setOnAction(e -> {
-                    saveRecipeForUser(id);
+                    saveRecipeForUser(id, saveBtn);
                     markAsSaved(saveBtn);
                 });
             }
@@ -110,6 +111,7 @@ public class RecipeCardsController {
         if (Session.loggedInUserId != -1) {
             boolean alreadyLoved = isRecipeLovedByUser(id, Session.loggedInUserId);
             loveBtn.setText(alreadyLoved ? "Loved" : "Love");
+            UIHelper.applyButtonFeedback(loveBtn);
             loveBtn.setOnAction(e -> toggleLoveForRecipe(id, Session.loggedInUserId, loveBtn, loveCountLabel));
         } else {
             loveBtn.setText("Love");
@@ -152,8 +154,10 @@ public class RecipeCardsController {
             boolean nowLoved = recipeDAO.toggleLove(userId, recipeId);
             loveBtn.setText(nowLoved ? "Loved" : "Love");
             loveCountLabel.setText(String.valueOf(getLoveCountForRecipe(recipeId)));
+            UIHelper.showToast(loveBtn, nowLoved ? "Added to Loved!" : "Removed from Loved.");
         } catch (SQLException e) {
             e.printStackTrace();
+            UIHelper.showToast(loveBtn, "Could not update love status.", true);
         }
     }
 
@@ -166,12 +170,13 @@ public class RecipeCardsController {
         }
     }
 
-    private void saveRecipeForUser(int recipeId) {
+    private void saveRecipeForUser(int recipeId, Button sourceBtn) {
         try {
             boolean saved = recipeDAO.saveRecipe(Session.loggedInUserId, recipeId);
-            System.out.println(saved ? "Recipe saved." : "Already saved.");
+            UIHelper.showToast(sourceBtn, saved ? "Recipe saved!" : "Recipe already saved.");
         } catch (SQLException e) {
             e.printStackTrace();
+            UIHelper.showToast(sourceBtn, "Failed to save recipe.", true);
         }
     }
 
@@ -204,27 +209,12 @@ public class RecipeCardsController {
     private void handleBack(ActionEvent event) {
         try {
             if (Session.isLoggedIn()) {
-                // Load dashboard2.fxml and set user
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("dashboard2.fxml"));
-                Parent root = loader.load();
-
-                Dashboard2Controller controller = loader.getController();
+                Dashboard2Controller controller = UIHelper.switchScene(
+                        event, "/recipe/book/dashboard2.fxml", "Dashboard");
                 controller.setUser(Session.loggedInUserId, Session.loggedInUsername);
-
-                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                stage.setScene(new Scene(root));
-                stage.setTitle("Dashboard");
-                stage.show();
-
             } else {
-                // Load login page if not logged in
-                Parent root = FXMLLoader.load(getClass().getResource("login.fxml"));
-                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                stage.setScene(new Scene(root));
-                stage.setTitle("Login");
-                stage.show();
+                UIHelper.switchScene(event, "/recipe/book/login.fxml", "Login");
             }
-
         } catch (IOException e) {
             e.printStackTrace();
         }

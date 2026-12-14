@@ -1,11 +1,16 @@
 package recipe.book.util;
 
 import java.util.List;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
+import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import recipe.book.Recipe;
 import recipe.book.RecipeDetailsController;
 
@@ -19,7 +24,16 @@ public final class RecipeCardFactory {
             -fx-border-color: #D35400;
             -fx-border-radius: 10;
             -fx-background-radius: 10;
-            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 4, 0, 2, 2);
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 6, 0, 0, 2);
+            """;
+
+    private static final String CARD_HOVER_STYLE = """
+            -fx-background-color: #FFFDF9;
+            -fx-border-color: #E67E22;
+            -fx-border-width: 1.5;
+            -fx-border-radius: 10;
+            -fx-background-radius: 10;
+            -fx-effect: dropshadow(gaussian, rgba(211,84,0,0.28), 16, 0.1, 0, 6);
             """;
 
     private RecipeCardFactory() {
@@ -29,6 +43,7 @@ public final class RecipeCardFactory {
     /**
      * Creates a base recipe card displaying name, shortened description, metadata,
      * and ingredients, wired to open {@code RecipeDetails.fxml} when clicked.
+     * Includes hover lift, scale, and shadow elevation animations.
      *
      * @param recipe     the recipe to render
      * @param originView identifier passed to {@link RecipeDetailsController} for back navigation
@@ -41,6 +56,8 @@ public final class RecipeCardFactory {
         card.setPadding(new Insets(padding));
         card.setPrefSize(200, prefHeight);
         card.setStyle(CARD_STYLE);
+        card.setCursor(Cursor.HAND);
+        attachHoverAnimation(card);
 
         Label nameLabel = new Label(recipe.getName());
         nameLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #A04000;");
@@ -70,6 +87,28 @@ public final class RecipeCardFactory {
         });
 
         return card;
+    }
+
+    private static void attachHoverAnimation(VBox card) {
+        card.setOnMouseEntered(e -> {
+            card.setStyle(CARD_HOVER_STYLE);
+            animateCard(card, 1.03, -4.0);
+        });
+        card.setOnMouseExited(e -> {
+            card.setStyle(CARD_STYLE);
+            animateCard(card, 1.0, 0.0);
+        });
+    }
+
+    private static void animateCard(VBox card, double scale, double translateY) {
+        ScaleTransition st = new ScaleTransition(Duration.millis(150), card);
+        st.setToX(scale);
+        st.setToY(scale);
+
+        TranslateTransition tt = new TranslateTransition(Duration.millis(150), card);
+        tt.setToY(translateY);
+
+        new ParallelTransition(st, tt).play();
     }
 
     private static void openRecipeDetails(Node sourceNode, Recipe recipe, String originView) {
