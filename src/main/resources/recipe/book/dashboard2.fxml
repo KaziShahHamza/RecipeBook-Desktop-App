@@ -9,116 +9,125 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: #FDEBD0;" xmlns="http://javafx.com/javafx/20.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="recipe.book.Dashboard2Controller">
+<BorderPane prefHeight="700.0" prefWidth="1000.0" stylesheets="@app-theme.css"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="recipe.book.Dashboard2Controller">
 
-    <HBox layoutX="7.0" layoutY="2.0" prefHeight="600.0" prefWidth="900.0" spacing="10.0">
-        <children>
-            <!-- LEFT FORM SECTION -->
-            <VBox alignment="CENTER" prefHeight="600.0" prefWidth="537.0" spacing="10.0" style="-fx-padding: 10;">
-                <Label fx:id="welcomeLabel" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #D35400;" text="Welcome Text" />
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="top-bar">
+            <Label fx:id="welcomeLabel" styleClass="page-title" text="Welcome!" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button minWidth="-Infinity" onAction="#handleViewRecipes" styleClass="info-button" text="View All Recipes" />
+            <Button minWidth="-Infinity" onAction="#handleSavedRecipes2" styleClass="info-button" text="Saved Recipes" />
+            <Button minWidth="-Infinity" onAction="#handleLogout" styleClass="secondary-button" text="Logout" />
+        </HBox>
+    </top>
 
-                <Label fx:id="welcomeLabel1" prefHeight="46.0" prefWidth="318.0" style="-fx-font-size: 16px; -fx-text-fill: #4E342E;" text="Add your unique Recipe." textAlignment="CENTER" />
+    <center>
+        <HBox spacing="20.0">
+            <padding>
+                <Insets top="20.0" right="24.0" bottom="20.0" left="24.0" />
+            </padding>
 
-                <!-- Recipe Name -->
-                <HBox spacing="10">
-                    <Label style="-fx-text-fill: #4E342E;" text="Recipe Name:" />
-                    <TextField fx:id="recipeNameField" prefHeight="28.0" prefWidth="317.0" promptText="Enter Recipe Name" style="-fx-background-color: #fff3e0; -fx-border-color: #D35400;" />
-                </HBox>
+            <!-- Left Form Panel -->
+            <ScrollPane fitToWidth="true" minWidth="420.0" prefWidth="440.0" styleClass="card-scroll">
+                <VBox spacing="12.0" style="-fx-padding: 18;">
+                    <VBox spacing="2.0">
+                        <Label styleClass="section-title" text="Add or Edit Recipe" />
+                        <Label styleClass="subtitle-label" text="Fill in the details below to save your recipe." />
+                    </VBox>
 
-                <!-- Ingredients -->
-                <HBox spacing="10">
-                    <Label style="-fx-text-fill: #4E342E;" text="Ingredients:" />
-                    <TextArea fx:id="ingredientsField" prefHeight="41.0" prefRowCount="2" prefWidth="327.0" promptText="Enter Ingredients" style="-fx-background-color: #fff3e0; -fx-border-color: #D35400; -fx-text-fill: #4E342E;" />
-                </HBox>
+                    <VBox spacing="4.0">
+                        <Label styleClass="section-label" text="Recipe Name" />
+                        <TextField fx:id="recipeNameField" promptText="Enter recipe name (min 6 chars)" styleClass="input-field" />
+                    </VBox>
 
-                <!-- Description -->
-                <Label style="-fx-text-fill: #4E342E;" text="Description:" />
-                <TextArea fx:id="descriptionField" prefHeight="100.0" prefRowCount="3" prefWidth="267.0" promptText="Short Description" style="-fx-background-color: #fff3e0; -fx-border-color: #D35400; -fx-text-fill: #4E342E;" />
+                    <VBox spacing="4.0">
+                        <Label styleClass="section-label" text="Ingredients" />
+                        <TextArea fx:id="ingredientsField" prefRowCount="2" promptText="List ingredients (min 8 chars)" styleClass="text-area" wrapText="true" />
+                    </VBox>
 
-                <!-- Category -->
-                <HBox spacing="10">
-                    <Label style="-fx-text-fill: #4E342E;" text="Category:" />
-                    <HBox spacing="10">
-                        <RadioButton fx:id="breakfastRadio" text="Breakfast">
-                            <toggleGroup>
-                                <ToggleGroup fx:id="categoryGroup" />
-                            </toggleGroup>
-                        </RadioButton>
-                        <RadioButton fx:id="lunchRadio" text="Lunch" toggleGroup="$categoryGroup" />
-                        <RadioButton fx:id="dinnerRadio" text="Dinner" toggleGroup="$categoryGroup" />
+                    <VBox spacing="4.0">
+                        <Label styleClass="section-label" text="Description" />
+                        <TextArea fx:id="descriptionField" prefRowCount="3" promptText="Short description (min 20 chars)" styleClass="text-area" wrapText="true" />
+                    </VBox>
+
+                    <VBox spacing="6.0">
+                        <Label styleClass="section-label" text="Category" />
+                        <HBox spacing="14.0">
+                            <RadioButton fx:id="breakfastRadio" text="Breakfast">
+                                <toggleGroup>
+                                    <ToggleGroup fx:id="categoryGroup" />
+                                </toggleGroup>
+                            </RadioButton>
+                            <RadioButton fx:id="lunchRadio" text="Lunch" toggleGroup="$categoryGroup" />
+                            <RadioButton fx:id="dinnerRadio" text="Dinner" toggleGroup="$categoryGroup" />
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="6.0">
+                        <Label styleClass="section-label" text="Budget (Taka)" />
+                        <HBox spacing="14.0">
+                            <RadioButton fx:id="budget100" text="100–250">
+                                <toggleGroup>
+                                    <ToggleGroup fx:id="budgetGroup" />
+                                </toggleGroup>
+                            </RadioButton>
+                            <RadioButton fx:id="budget250" text="250–500" toggleGroup="$budgetGroup" />
+                            <RadioButton fx:id="budget500" text="500+" toggleGroup="$budgetGroup" />
+                        </HBox>
+                    </VBox>
+
+                    <HBox spacing="14.0" alignment="CENTER_LEFT">
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="section-label" text="Cooking Time (min)" />
+                            <TextField fx:id="cookingTimeField" promptText="e.g. 30" styleClass="input-field" />
+                        </VBox>
+
+                        <VBox spacing="6.0">
+                            <Label styleClass="section-label" text="Difficulty" />
+                            <HBox spacing="10.0">
+                                <RadioButton fx:id="easyRadio" text="Easy">
+                                    <toggleGroup>
+                                        <ToggleGroup fx:id="difficultyGroup" />
+                                    </toggleGroup>
+                                </RadioButton>
+                                <RadioButton fx:id="mediumRadio" text="Medium" toggleGroup="$difficultyGroup" />
+                                <RadioButton fx:id="hardRadio" text="Hard" toggleGroup="$difficultyGroup" />
+                            </HBox>
+                        </VBox>
                     </HBox>
-                </HBox>
 
-                <!-- Budget -->
-                <HBox spacing="10">
-                    <Label style="-fx-text-fill: #4E342E;" text="Budget (Taka):" />
-                    <HBox spacing="10">
-                        <RadioButton fx:id="budget100" text="100–250">
-                            <toggleGroup>
-                                <ToggleGroup fx:id="budgetGroup" />
-                            </toggleGroup>
-                        </RadioButton>
-                        <RadioButton fx:id="budget250" text="250–500" toggleGroup="$budgetGroup" />
-                        <RadioButton fx:id="budget500" text="500+" toggleGroup="$budgetGroup" />
+                    <HBox alignment="CENTER_LEFT" spacing="12.0">
+                        <Button onAction="#handleChooseImage" styleClass="secondary-button" text="Choose Image" />
+                        <ImageView fx:id="recipeImageView" fitHeight="56.0" fitWidth="72.0" preserveRatio="true" />
+                        <Label fx:id="imagePathLabel" styleClass="subtitle-label" text="No image selected" wrapText="true" />
                     </HBox>
-                </HBox>
 
-                <!-- Cooking Time -->
-                <HBox spacing="10">
-                    <Label style="-fx-text-fill: #4E342E;" text="Cooking Time (min):" />
-                    <TextField fx:id="cookingTimeField" promptText="e.g. 30" style="-fx-background-color: #fff3e0; -fx-border-color: #D35400;" />
-                </HBox>
+                    <Button maxWidth="Infinity" onAction="#handleSaveRecipe" prefHeight="40.0"
+                            styleClass="primary-button" text="Save Recipe" />
 
-                <!-- Difficulty -->
-                <HBox spacing="10">
-                    <Label style="-fx-text-fill: #4E342E;" text="Difficulty Level:" />
-                    <HBox spacing="10">
-                        <RadioButton fx:id="easyRadio" text="Easy">
-                            <toggleGroup>
-                                <ToggleGroup fx:id="difficultyGroup" />
-                            </toggleGroup>
-                        </RadioButton>
-                        <RadioButton fx:id="mediumRadio" text="Medium" toggleGroup="$difficultyGroup" />
-                        <RadioButton fx:id="hardRadio" text="Hard" toggleGroup="$difficultyGroup" />
-                    </HBox>
-                </HBox>
-
-                <!-- Image Picker -->
-                <HBox alignment="CENTER_LEFT" spacing="10">
-                    <Button onAction="#handleChooseImage" style="-fx-background-color: #A04000; -fx-text-fill: white;" text="Choose Image" />
-                    <Label fx:id="imagePathLabel" prefHeight="28.0" prefWidth="99.0" style="-fx-text-fill: #4E342E;" text="No image selected" textAlignment="CENTER">
-                  <opaqueInsets>
-                     <Insets />
-                  </opaqueInsets>
-                  <graphic>
-         
-                         <!-- Image Preview -->
-                         <ImageView fx:id="recipeImageView" fitHeight="100" fitWidth="115.0" preserveRatio="true" />
-                  </graphic></Label>
-                </HBox>
-
-                <!-- Action Buttons -->
-                <HBox alignment="CENTER" spacing="10">
-                    <Button onAction="#handleSaveRecipe" style="-fx-background-color: #F39C12; -fx-text-fill: white; -fx-font-weight: bold;" text="Save" />
-                    <Button onAction="#handleViewRecipes" style="-fx-background-color: #D35400; -fx-text-fill: white; -fx-font-weight: bold;" text="View All Recipes" />
-                   <Button onAction="#handleSavedRecipes2" style="-fx-background-color: #D35400; -fx-text-fill: white; -fx-font-weight: bold;" text="Saved Recipes" />
-   
-                   <Button onAction="#handleLogout" style="-fx-background-color: #A04000; -fx-text-fill: white;" text="Logout" />
-                </HBox>
-
-                <!-- Status Label -->
-                <Label fx:id="statusLabel" prefHeight="17.0" prefWidth="276.0" style="-fx-text-fill: #4E342E; -fx-font-style: italic;" />
-            </VBox>
-
-            <!-- RIGHT SCROLLPANE FOR CARDS -->
-            <ScrollPane fitToWidth="true" prefHeight="643.0" prefWidth="579.0" style="-fx-background-color: transparent;">
-                <FlowPane fx:id="cardContainer" prefHeight="631.0" prefWidth="414.0" style="-fx-padding: 10;" />
+                    <Label fx:id="statusLabel" styleClass="subtitle-label" wrapText="true" />
+                </VBox>
             </ScrollPane>
-        </children>
-    </HBox>
-</AnchorPane>
+
+            <!-- Right User Recipes Panel -->
+            <VBox spacing="10.0" HBox.hgrow="ALWAYS">
+                <Label styleClass="section-title" text="Your Recipes" />
+                <ScrollPane fitToWidth="true" styleClass="card-scroll" VBox.vgrow="ALWAYS">
+                    <FlowPane fx:id="cardContainer" hgap="16.0" vgap="16.0">
+                        <padding>
+                            <Insets top="12.0" right="12.0" bottom="12.0" left="12.0" />
+                        </padding>
+                    </FlowPane>
+                </ScrollPane>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

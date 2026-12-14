@@ -1,7 +1,9 @@
 package recipe.book;
 
 import java.io.IOException;
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
+import javafx.util.Duration;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
@@ -39,10 +41,16 @@ public class RecipeCardsController {
     @FXML
     private Button logoutButton;
     
+    private final PauseTransition searchDebounce = new PauseTransition(Duration.millis(180));
+
     @FXML private void initialize() {
+        usernameLabel.managedProperty().bind(usernameLabel.visibleProperty());
+        loginButton.managedProperty().bind(loginButton.visibleProperty());
+        logoutButton.managedProperty().bind(logoutButton.visibleProperty());
+
         if (Session.isLoggedIn()) {
             backButton.setText("Back to Home");
-            usernameLabel.setText("👤 " + Session.loggedInUsername);
+            usernameLabel.setText("User: " + Session.loggedInUsername);
             usernameLabel.setVisible(true);
             loginButton.setVisible(false);
             logoutButton.setVisible(true);
@@ -52,7 +60,11 @@ public class RecipeCardsController {
             logoutButton.setVisible(false);
             backButton.setText("Back to Login");
         }
-        
+
+        // Trigger live filtering after a short pause while typing in the search field.
+        searchDebounce.setOnFinished(e -> applyFilters());
+        searchField.textProperty().addListener((obs, oldVal, newVal) -> searchDebounce.playFromStart());
+
         loadRecipeCards();
     }
 
@@ -66,6 +78,13 @@ public class RecipeCardsController {
     }
 
     private void renderRecipes(List<Recipe> recipes) {
+        cardContainer.getChildren().clear();
+        if (recipes.isEmpty()) {
+            cardContainer.getChildren().add(UIHelper.createEmptyState(
+                    "No matching recipes found",
+                    "Try adjusting your search or filter criteria."));
+            return;
+        }
         for (Recipe r : recipes) {
             VBox card = createRecipeCard(
                     r.getId(), r.getName(), r.getDescription(), r.getCategory(),
@@ -92,8 +111,9 @@ public class RecipeCardsController {
             } else {
                 saveBtn.setText("Save");
                 saveBtn.setStyle("-fx-background-color: #28B463; -fx-text-fill: white; -fx-font-weight: bold;");
+                UIHelper.applyButtonFeedback(saveBtn);
                 saveBtn.setOnAction(e -> {
-                    saveRecipeForUser(id);
+                    saveRecipeForUser(id, saveBtn);
                     markAsSaved(saveBtn);
                 });
             }
@@ -110,6 +130,7 @@ public class RecipeCardsController {
         if (Session.loggedInUserId != -1) {
             boolean alreadyLoved = isRecipeLovedByUser(id, Session.loggedInUserId);
             loveBtn.setText(alreadyLoved ? "Loved" : "Love");
+            UIHelper.applyButtonFeedback(loveBtn);
             loveBtn.setOnAction(e -> toggleLoveForRecipe(id, Session.loggedInUserId, loveBtn, loveCountLabel));
         } else {
             loveBtn.setText("Love");
@@ -152,8 +173,10 @@ public class RecipeCardsController {
             boolean nowLoved = recipeDAO.toggleLove(userId, recipeId);
             loveBtn.setText(nowLoved ? "Loved" : "Love");
             loveCountLabel.setText(String.valueOf(getLoveCountForRecipe(recipeId)));
+            UIHelper.showToast(loveBtn, nowLoved ? "Added to Loved!" : "Removed from Loved.");
         } catch (SQLException e) {
             e.printStackTrace();
+            UIHelper.showToast(loveBtn, "Could not update love status.", true);
         }
     }
 
@@ -166,12 +189,13 @@ public class RecipeCardsController {
         }
     }
 
-    private void saveRecipeForUser(int recipeId) {
+    private void saveRecipeForUser(int recipeId, Button sourceBtn) {
         try {
             boolean saved = recipeDAO.saveRecipe(Session.loggedInUserId, recipeId);
-            System.out.println(saved ? "Recipe saved." : "Already saved.");
+            UIHelper.showToast(sourceBtn, saved ? "Recipe saved!" : "Recipe already saved.");
         } catch (SQLException e) {
             e.printStackTrace();
+            UIHelper.showToast(sourceBtn, "Failed to save recipe.", true);
         }
     }
 
@@ -204,27 +228,12 @@ public class RecipeCardsController {
     private void handleBack(ActionEvent event) {
         try {
             if (Session.isLoggedIn()) {
-                // Load dashboard2.fxml and set user
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("dashboard2.fxml"));
-                Parent root = loader.load();
-
-                Dashboard2Controller controller = loader.getController();
+                Dashboard2Controller controller = UIHelper.switchScene(
+                        event, "/recipe/book/dashboard2.fxml", "Dashboard");
                 controller.setUser(Session.loggedInUserId, Session.loggedInUsername);
-
-                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                stage.setScene(new Scene(root));
-                stage.setTitle("Dashboard");
-                stage.show();
-
             } else {
-                // Load login page if not logged in
-                Parent root = FXMLLoader.load(getClass().getResource("login.fxml"));
-                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                stage.setScene(new Scene(root));
-                stage.setTitle("Login");
-                stage.show();
+                UIHelper.switchScene(event, "/recipe/book/login.fxml", "Login");
             }
-
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -233,21 +242,16 @@ public class RecipeCardsController {
     
     @FXML
     private void handleSearch(ActionEvent event) {
-        String searchTerm = searchField.getText().trim();
-        cardContainer.getChildren().clear();
-
-        try {
-            renderRecipes(recipeDAO.findByNameContaining(searchTerm));
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        applyFilters();
     }
 
     @FXML
     private void handleFilter(ActionEvent event) {
-        cardContainer.getChildren().clear();
+        applyFilters();
+    }
 
-        String searchTerm = searchField.getText().trim();
+    private void applyFilters() {
+        String searchTerm = searchField.getText() == null ? "" : searchField.getText().trim();
 
         List<String> selectedCategories = new ArrayList<>();
         if (catBreakfast.isSelected()) selectedCategories.add("Breakfast");
@@ -264,16 +268,26 @@ public class RecipeCardsController {
         if (budget250.isSelected()) selectedBudgets.add("250–500");
         if (budget500.isSelected()) selectedBudgets.add("500+");
 
-        String minTimeStr = minTimeField.getText().trim();
-        String maxTimeStr = maxTimeField.getText().trim();
-        Integer minTime = minTimeStr.isEmpty() ? null : Integer.parseInt(minTimeStr);
-        Integer maxTime = maxTimeStr.isEmpty() ? null : Integer.parseInt(maxTimeStr);
+        Integer minTime = parseOptionalInt(minTimeField.getText());
+        Integer maxTime = parseOptionalInt(maxTimeField.getText());
 
         try {
             renderRecipes(recipeDAO.findFiltered(
                     searchTerm, selectedCategories, selectedDifficulties, selectedBudgets, minTime, maxTime));
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    private Integer parseOptionalInt(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            UIHelper.showToast(cardContainer, "Cooking time must be a valid number.", true);
+            return null;
         }
     }
 

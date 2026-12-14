@@ -21,6 +21,17 @@
     -fx-font-weight: bold;
     -fx-padding: 6 14;
     -fx-background-radius: 5;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #E67E22;
+    -fx-effect: dropshadow(gaussian, rgba(211,84,0,0.3), 8, 0, 0, 2);
+}
+
+.primary-button:pressed {
+    -fx-scale-x: 0.96;
+    -fx-scale-y: 0.96;
 }
 
 .secondary-button {
@@ -29,6 +40,17 @@
     -fx-font-weight: bold;
     -fx-padding: 6 14;
     -fx-background-radius: 5;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #873600;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0, 0, 2);
+}
+
+.secondary-button:pressed {
+    -fx-scale-x: 0.96;
+    -fx-scale-y: 0.96;
 }
 
 .info-button {
@@ -37,4 +59,15 @@
     -fx-font-weight: bold;
     -fx-padding: 6 14;
     -fx-background-radius: 5;
+    -fx-cursor: hand;
+}
+
+.info-button:hover {
+    -fx-background-color: #BA4A00;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0, 0, 2);
+}
+
+.info-button:pressed {
+    -fx-scale-x: 0.96;
+    -fx-scale-y: 0.96;
 }

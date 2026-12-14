@@ -22,11 +22,31 @@ Goal: Remove duplicate controllers/FXMLs, extract shared helpers, and enforce th
 - `refactor(controller): consolidate duplicate recipe details and dashboard controllers`
 - `refactor: split oversized files to stay under 350 lines and add comments`
 
-## PR 4: `docs/readme-update` -> `main`
+## PR 4: `feat/ui-ux-polish` -> `main`
+Goal: Add smooth transitions, hover/press micro-interactions, toast notifications, live search/empty states, and a unified, consistent layout across all views.
+- `docs: update COMMIT_PLAN.md with UI/UX polish PR`
+- `chore(config): update default db.properties credentials`
+- `feat(ui): add scene fade transitions, toast notifications, and card animations`
+- `feat(ui): add live search filtering and empty-state feedback`
+- `docs: update COMMIT_PLAN.md with full UI consistency overhaul`
+- `feat(ui): enforce uniform window size and add shared app-theme.css`
+- `feat(ui): redesign login and signup views with centered auth cards`
+- `feat(ui): fix layout, padding, and text clipping in gallery, saved, and details views`
+- `feat(ui): polish dashboard layout and form spacing`
+- `docs: update COMMIT_PLAN.md with PR 5 sidebar redesign roadmap`
+
+## PR 5: `feat/ui-sidebar-redesign` -> `main`
+Goal: Upgrade to a 1100x700 Refined Warm Culinary design with a persistent espresso sidebar, visual photo recipe cards with pill badges, and a dedicated Add/Edit Recipe view.
+- `feat(ui): widen window to 1100x700 and upgrade app-theme.css to refined culinary palette`
+- `feat(ui): upgrade RecipeCardFactory to visual photo cards with pill badges`
+- `feat(ui): add persistent sidebar shell and dedicated Add/Edit Recipe view`
+- `feat(ui): integrate Browse, Saved, and Recipe Details into the sidebar shell`
+
+## PR 6: `docs/readme-update` -> `main`
 Goal: Finalize `README.md` with Maven instructions, DB setup, screenshots, and updated folder structure.
 - `docs: update README.md with Maven run steps, DB setup, and structure`
 
 ## Tags and Releases
 - **`v1.0.0` (Legacy Baseline)**: Tagged on pre-refactor commit `1b1fc75` (original NetBeans/Ant version).
 - **`v2.0.0-beta.1` (Pre-release after PR 2)**: Externalized DB config (`DBUtil`), DAO layer (`UserDAO`, `RecipeDAO`), `schema.sql`, `seed.sql`, and automatic demo data seeding.
-- **`v2.0.0` (Final Release after PR 3 & PR 4)**: Consolidated controllers/views, <350-line file limit, Javadoc/comments, Maven `mvn javafx:run` support, updated `README.md`, and screenshots.
+- **`v2.0.0` (Final Release after PR 3, PR 4, PR 5 & PR 6)**: Consolidated controllers/views, <350-line file limit, Javadoc/comments, Maven `mvn javafx:run` support, sidebar UI redesign with photo cards, updated `README.md`, and screenshots.

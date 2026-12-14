@@ -2,26 +2,75 @@ package recipe.book.util;
 
 import java.io.IOException;
 import java.net.URL;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.SequentialTransition;
 import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
- * Shared JavaFX UI helper for scene navigation, alert dialogs, and text formatting.
+ * Shared JavaFX UI helper for scene navigation, toast notifications,
+ * button micro-interactions, alert dialogs, and text formatting.
  */
 public final class UIHelper {
+
+    public static final double WINDOW_WIDTH = 1000.0;
+    public static final double WINDOW_HEIGHT = 700.0;
+    private static final double MIN_WINDOW_WIDTH = 900.0;
+    private static final double MIN_WINDOW_HEIGHT = 620.0;
+    private static final String THEME_CSS = "/recipe/book/app-theme.css";
+
+    private static final double SCENE_FADE_MS = 220.0;
+    private static final double TOAST_FADE_MS = 200.0;
+    private static final double TOAST_HOLD_SECONDS = 2.0;
 
     private UIHelper() {
         // Utility class; prevent instantiation.
     }
 
     /**
-     * Loads an FXML view, replaces the current window's scene, and returns the
-     * loaded controller instance.
+     * Applies uniform minimum dimensions and centers the primary stage.
+     *
+     * @param stage the application stage to configure
+     */
+    public static void configureStage(Stage stage) {
+        stage.setMinWidth(MIN_WINDOW_WIDTH);
+        stage.setMinHeight(MIN_WINDOW_HEIGHT);
+        stage.centerOnScreen();
+    }
+
+    /**
+     * Attaches the shared {@code app-theme.css} stylesheet to a scene if not already present.
+     *
+     * @param scene the scene to style
+     */
+    public static void applyTheme(Scene scene) {
+        URL themeUrl = UIHelper.class.getResource(THEME_CSS);
+        if (themeUrl != null) {
+            String externalForm = themeUrl.toExternalForm();
+            if (!scene.getStylesheets().contains(externalForm)) {
+                scene.getStylesheets().add(externalForm);
+            }
+        }
+    }
+
+    /**
+     * Loads an FXML view, replaces the current window's scene with a smooth fade-in,
+     * and returns the loaded controller instance.
      *
      * @param event    the triggering JavaFX event whose source belongs to the active stage
      * @param fxmlPath classpath path to the FXML file (e.g. {@code "/recipe/book/login.fxml"})
@@ -36,8 +85,8 @@ public final class UIHelper {
     }
 
     /**
-     * Loads an FXML view, replaces the stage scene associated with {@code sourceNode},
-     * and returns the loaded controller instance.
+     * Loads an FXML view, replaces the stage scene associated with {@code sourceNode}
+     * with a smooth fade-in transition, and returns the loaded controller instance.
      *
      * @param sourceNode any node currently attached to the target {@link Stage}
      * @param fxmlPath   classpath path to the FXML file
@@ -54,12 +103,108 @@ public final class UIHelper {
         FXMLLoader loader = new FXMLLoader(resource);
         Parent root = loader.load();
         Stage stage = (Stage) sourceNode.getScene().getWindow();
-        stage.setScene(new Scene(root));
+
+        // Preserve the current window dimensions so switching views never jumps or resizes.
+        double width = sourceNode.getScene().getWidth() > 0 ? sourceNode.getScene().getWidth() : WINDOW_WIDTH;
+        double height = sourceNode.getScene().getHeight() > 0 ? sourceNode.getScene().getHeight() : WINDOW_HEIGHT;
+
+        root.setOpacity(0.0);
+        Scene newScene = new Scene(root, width, height);
+        applyTheme(newScene);
+        stage.setScene(newScene);
         if (title != null && !title.isEmpty()) {
             stage.setTitle(title);
         }
         stage.show();
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(SCENE_FADE_MS), root);
+        fadeIn.setFromValue(0.0);
+        fadeIn.setToValue(1.0);
+        fadeIn.play();
+
         return loader.getController();
+    }
+
+    /**
+     * Displays a non-blocking toast notification at the bottom-center of the stage.
+     *
+     * @param sourceNode any node attached to the active stage
+     * @param message    short notification text to display
+     */
+    public static void showToast(Node sourceNode, String message) {
+        showToast(sourceNode, message, false);
+    }
+
+    /**
+     * Displays a non-blocking toast notification at the bottom-center of the stage.
+     *
+     * @param sourceNode any node attached to the active stage
+     * @param message    short notification text to display
+     * @param isError    true to style the toast as an error banner, false for success/info
+     */
+    public static void showToast(Node sourceNode, String message, boolean isError) {
+        if (sourceNode == null || sourceNode.getScene() == null || sourceNode.getScene().getWindow() == null) {
+            return;
+        }
+        Stage stage = (Stage) sourceNode.getScene().getWindow();
+
+        Label toastLabel = new Label(message);
+        String bgColor = isError ? "#C0392B" : "#2E4053";
+        toastLabel.setStyle(
+                "-fx-background-color: " + bgColor + ";"
+                + "-fx-text-fill: white;"
+                + "-fx-font-size: 13px;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 10 20;"
+                + "-fx-background-radius: 20;"
+                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.28), 10, 0, 0, 3);"
+        );
+        toastLabel.setOpacity(0.0);
+
+        Popup popup = new Popup();
+        popup.setAutoFix(true);
+        popup.setAutoHide(true);
+        popup.getContent().add(toastLabel);
+        popup.show(stage);
+
+        // Position bottom-center relative to the stage after layout calculates width.
+        double x = stage.getX() + (stage.getWidth() - toastLabel.getWidth()) / 2.0;
+        double y = stage.getY() + stage.getHeight() - 75.0;
+        popup.setX(x);
+        popup.setY(y);
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(TOAST_FADE_MS), toastLabel);
+        fadeIn.setFromValue(0.0);
+        fadeIn.setToValue(1.0);
+
+        PauseTransition hold = new PauseTransition(Duration.seconds(TOAST_HOLD_SECONDS));
+
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(TOAST_FADE_MS), toastLabel);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+
+        SequentialTransition sequence = new SequentialTransition(fadeIn, hold, fadeOut);
+        sequence.setOnFinished(e -> popup.hide());
+        sequence.play();
+    }
+
+    /**
+     * Adds subtle press/release scale micro-interaction and hand cursor to a button.
+     *
+     * @param button the button to enhance
+     */
+    public static void applyButtonFeedback(Button button) {
+        button.setCursor(Cursor.HAND);
+        button.setOnMousePressed(e -> animateScale(button, 0.95, 80));
+        button.setOnMouseReleased(e -> animateScale(button, 1.0, 100));
+        button.setOnMouseExited(e -> animateScale(button, 1.0, 100));
+    }
+
+    private static void animateScale(Node node, double targetScale, double durationMs) {
+        ScaleTransition st = new ScaleTransition(Duration.millis(durationMs), node);
+        st.setToX(targetScale);
+        st.setToY(targetScale);
+        st.play();
     }
 
     /**
@@ -75,6 +220,34 @@ public final class UIHelper {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    /**
+     * Creates a styled empty-state placeholder box for views with no matching items.
+     *
+     * @param title    primary heading text
+     * @param subtitle secondary guidance text
+     * @return a centered {@link VBox} ready to be placed inside a container
+     */
+    public static VBox createEmptyState(String title, String subtitle) {
+        Label titleLabel = new Label(title);
+        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #A04000;");
+
+        Label subtitleLabel = new Label(subtitle);
+        subtitleLabel.setWrapText(true);
+        subtitleLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6E4B3A;");
+
+        VBox box = new VBox(6, titleLabel, subtitleLabel);
+        box.setAlignment(Pos.CENTER);
+        box.setPadding(new Insets(24, 32, 24, 32));
+        box.setStyle(
+                "-fx-background-color: #FFF9F0;"
+                + "-fx-border-color: #E59866;"
+                + "-fx-border-style: dashed;"
+                + "-fx-border-radius: 10;"
+                + "-fx-background-radius: 10;"
+        );
+        return box;
     }
 
     /**
