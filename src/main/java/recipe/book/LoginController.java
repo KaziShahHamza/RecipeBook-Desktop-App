@@ -22,6 +22,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import recipe.book.dao.UserDAO;
+import recipe.book.util.UIHelper;
 
 public class LoginController {
     @FXML private TextField usernameField;
@@ -47,15 +48,9 @@ public class LoginController {
             Session.loggedInUserId = userId;
             Session.loggedInUsername = username;
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("dashboard2.fxml"));
-            Parent root = loader.load();
-            Dashboard2Controller dashboardController = loader.getController();
-            dashboardController.setUser(userId, username);
-
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("Dashboard - " + username);
-            stage.show();
+            MainShellController shell = UIHelper.switchScene(
+                    event, "/recipe/book/MainShell.fxml", "RecipeBook - " + username);
+            shell.initUser(username);
         } catch (Exception e) {
             errorLabel.setText("An error occurred. Please try again.");
             e.printStackTrace();
