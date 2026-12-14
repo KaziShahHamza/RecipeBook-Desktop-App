@@ -22,12 +22,12 @@
         </VBox>
 
         <VBox spacing="12.0" maxWidth="Infinity">
-            <TextField fx:id="usernameField" prefHeight="40.0" promptText="Username" styleClass="input-field" />
-            <TextField fx:id="emailField" prefHeight="40.0" promptText="Email" styleClass="input-field" />
-            <PasswordField fx:id="passwordField" prefHeight="40.0" promptText="Password" styleClass="input-field" />
+            <TextField fx:id="usernameField" onAction="#handleSignup" prefHeight="40.0" promptText="Username" styleClass="input-field" />
+            <TextField fx:id="emailField" onAction="#handleSignup" prefHeight="40.0" promptText="Email" styleClass="input-field" />
+            <PasswordField fx:id="passwordField" onAction="#handleSignup" prefHeight="40.0" promptText="Password" styleClass="input-field" />
         </VBox>
 
-        <Button maxWidth="Infinity" onAction="#handleSignup" prefHeight="40.0"
+        <Button defaultButton="true" maxWidth="Infinity" onAction="#handleSignup" prefHeight="40.0"
                 styleClass="primary-button" text="Sign Up" />
 
         <Button maxWidth="Infinity" onAction="#handleBackToLogin" prefHeight="38.0"

@@ -23,11 +23,11 @@
 
     <VBox spacing="10.0" styleClass="filter-box">
         <HBox spacing="10.0" alignment="CENTER_LEFT">
-            <TextField fx:id="searchField" promptText="Search recipes by name..."
+            <TextField fx:id="searchField" onAction="#handleApplyFilters" promptText="Search recipes by name..."
                        HBox.hgrow="ALWAYS" styleClass="search-field" />
-            <TextField fx:id="minTimeField" promptText="Min min" prefWidth="80.0" styleClass="input-field" />
-            <TextField fx:id="maxTimeField" promptText="Max min" prefWidth="80.0" styleClass="input-field" />
-            <Button text="Apply" onAction="#handleApplyFilters" styleClass="primary-button" />
+            <TextField fx:id="minTimeField" onAction="#handleApplyFilters" promptText="Min min" prefWidth="80.0" styleClass="input-field" />
+            <TextField fx:id="maxTimeField" onAction="#handleApplyFilters" promptText="Max min" prefWidth="80.0" styleClass="input-field" />
+            <Button text="Apply" defaultButton="true" onAction="#handleApplyFilters" styleClass="primary-button" />
             <Button text="Reset" onAction="#handleResetFilters" styleClass="ghost-button" />
         </HBox>
 

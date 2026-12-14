@@ -27,12 +27,25 @@ public class MainShellController {
     @FXML private Button navAddRecipeBtn;
     @FXML private Button navBrowseBtn;
     @FXML private Button navSavedBtn;
+    @FXML private Button authActionBtn;
 
     @FXML
     private void initialize() {
-        String username = Session.loggedInUsername != null ? Session.loggedInUsername : "Guest";
-        userLabel.setText(username);
-        showMyRecipes();
+        for (Button btn : List.of(navMyRecipesBtn, navAddRecipeBtn, navSavedBtn)) {
+            btn.managedProperty().bind(btn.visibleProperty());
+        }
+        if (Session.isLoggedIn()) {
+            userLabel.setText(Session.loggedInUsername);
+            authActionBtn.setText("Sign Out");
+            showMyRecipes();
+        } else {
+            navMyRecipesBtn.setVisible(false);
+            navAddRecipeBtn.setVisible(false);
+            navSavedBtn.setVisible(false);
+            userLabel.setText("Guest Mode");
+            authActionBtn.setText("Sign In");
+            showBrowse();
+        }
     }
 
     /**

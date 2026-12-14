@@ -78,7 +78,8 @@ public class LoginController {
     @FXML
     private void handleViewCards(ActionEvent event) {
         try {
-            UIHelper.switchScene(event, "/recipe/book/recipescards.fxml", "Recipes Gallery");
+            Session.logout();
+            UIHelper.switchScene(event, "/recipe/book/MainShell.fxml", "RecipeBook - Browse Recipes");
         } catch (Exception e) {
             e.printStackTrace();
         }

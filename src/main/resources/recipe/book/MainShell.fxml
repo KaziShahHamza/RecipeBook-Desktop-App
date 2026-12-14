@@ -34,7 +34,7 @@
 
             <VBox spacing="10.0" styleClass="sidebar-user-box">
                 <Label fx:id="userLabel" text="Signed in" styleClass="sidebar-user-name" wrapText="true" />
-                <Button text="Sign Out" maxWidth="Infinity"
+                <Button fx:id="authActionBtn" text="Sign Out" maxWidth="Infinity"
                         onAction="#handleLogout" styleClass="sidebar-logout-btn" />
             </VBox>
         </VBox>

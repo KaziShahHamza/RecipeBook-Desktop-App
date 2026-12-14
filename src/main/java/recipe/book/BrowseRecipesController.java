@@ -11,6 +11,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -118,14 +119,17 @@ public class BrowseRecipesController {
             }
         });
 
-        Button saveBtn = createSaveButton(recipe);
         HBox loveBox = createLoveBox(recipe);
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        HBox footer = new HBox(8, saveBtn, spacer, loveBox);
+        HBox footer = new HBox(8);
         footer.setAlignment(Pos.CENTER_LEFT);
+        if (Session.isLoggedIn()) {
+            Button saveBtn = createSaveButton(recipe);
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            footer.getChildren().addAll(saveBtn, spacer, loveBox);
+        } else {
+            footer.getChildren().add(loveBox);
+        }
         card.getChildren().add(footer);
         return card;
     }
@@ -163,20 +167,24 @@ public class BrowseRecipesController {
 
     private HBox createLoveBox(Recipe recipe) {
         int count = getLoveCount(recipe.getId());
-        boolean loved = isLoved(recipe.getId());
+        boolean loved = Session.isLoggedIn() && isLoved(recipe.getId());
 
         Button loveBtn = new Button();
         RecipeCardFactory.updateLoveButton(loveBtn, loved, count);
-        UIHelper.applyButtonFeedback(loveBtn);
-
-        loveBtn.setOnAction(e -> {
-            try {
-                boolean nowLoved = recipeDAO.toggleLove(Session.loggedInUserId, recipe.getId());
-                RecipeCardFactory.updateLoveButton(loveBtn, nowLoved, getLoveCount(recipe.getId()));
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-            }
-        });
+        if (Session.isLoggedIn()) {
+            UIHelper.applyButtonFeedback(loveBtn);
+            loveBtn.setOnAction(e -> {
+                try {
+                    boolean nowLoved = recipeDAO.toggleLove(Session.loggedInUserId, recipe.getId());
+                    RecipeCardFactory.updateLoveButton(loveBtn, nowLoved, getLoveCount(recipe.getId()));
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            });
+        } else {
+            loveBtn.setDisable(true);
+            loveBtn.setTooltip(new Tooltip("Sign in to love recipes"));
+        }
 
         HBox box = new HBox(loveBtn);
         box.setAlignment(Pos.CENTER_LEFT);
