@@ -1,0 +1,27 @@
+# COMMIT_PLAN.md
+
+All branches are created from `main`. Never commit directly to `main`.
+
+## PR 1: `chore/maven-and-docs` -> `main`
+Goal: Add governance docs and make the project buildable/runnable with `mvn javafx:run`.
+- `docs: add AGENTS.md, RULES.md, and COMMIT_PLAN.md`
+- `docs: remove emojis from README.md`
+- `chore: add pom.xml with JavaFX 17 and MySQL dependencies`
+- `chore: migrate source and resources to Maven directory layout`
+
+## PR 2: `refactor/db-and-demo-data` -> `main`
+Goal: Externalize DB config, provide schema/demo data, and extract SQL into DAOs.
+- `feat(db): add db/schema.sql and db/seed.sql with demo recipes`
+- `refactor(config): add DBUtil with externalized db.properties`
+- `feat(db): add DatabaseSeeder for automatic schema and demo data on startup`
+- `refactor(dao): extract UserDAO and RecipeDAO from controllers`
+
+## PR 3: `refactor/controllers-and-cleanup` -> `main`
+Goal: Remove duplicate controllers/FXMLs, extract shared helpers, and enforce the 350-line limit.
+- `refactor(util): add UIHelper for shared alerts and scene navigation`
+- `refactor(controller): consolidate duplicate recipe details and dashboard controllers`
+- `refactor: split oversized files to stay under 350 lines and add comments`
+
+## PR 4: `docs/readme-update` -> `main`
+Goal: Finalize `README.md` with Maven instructions, DB setup, screenshots, and updated folder structure.
+- `docs: update README.md with Maven run steps, DB setup, and structure`

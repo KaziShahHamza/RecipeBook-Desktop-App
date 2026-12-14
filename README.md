@@ -1,22 +1,22 @@
-# 🍲 RecipeBook – JavaFX Desktop App
+# RecipeBook – JavaFX Desktop App
 
 A personal and social recipe management application built with JavaFX and MySQL. Users can sign up, log in, save their favorite recipes, and explore a variety of dishes with filters, images, and interactive cards.
 
 ---
 
-## 🧩 Features
+## Features
 
-- 👤 User Sign Up / Login with hashed password storage
-- 📖 Add, edit, and delete your own recipes
-- 🧾 Browse recipes from all users with cards
-- ❤️ Save and Love recipes like social media
-- 📁 Image support for recipes
-- 🔍 Filter by category, budget, difficulty
-- 📂 View saved recipes in a separate section
+- User Sign Up / Login with hashed password storage
+- Add, edit, and delete your own recipes
+- Browse recipes from all users with cards
+- Save and Love recipes like social media
+- Image support for recipes
+- Filter by category, budget, difficulty
+- View saved recipes in a separate section
 
 ---
 
-## 🛠️ Requirements
+## Requirements
 
 - Java 17 or above  
 - JavaFX SDK  
@@ -25,7 +25,7 @@ A personal and social recipe management application built with JavaFX and MySQL.
 
 ---
 
-## 📦 How to Run This App
+## How to Run This App
 
 ### 1. Clone or Copy the Project Folder
 
@@ -86,7 +86,7 @@ You can:
 
 ---
 
-## 💡 Tips
+## Tips
 
 - Only logged-in users can **save** or **love** recipes.
 - Recipe cards show **Love Count** and **Save/Unsave** toggle.
@@ -96,7 +96,7 @@ You can:
 
 ---
 
-## 📂 Folder Structure
+## Folder Structure
 
 ```
 RecipeBook/
