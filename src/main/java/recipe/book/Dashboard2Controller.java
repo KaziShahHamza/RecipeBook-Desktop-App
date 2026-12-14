@@ -14,7 +14,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.layout.*;
 import javafx.scene.control.*;
-import java.sql.*;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 import javafx.event.ActionEvent;
@@ -24,6 +24,7 @@ import javafx.scene.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.*;
+import recipe.book.dao.RecipeDAO;
 
 /**
  * FXML Controller class
@@ -48,6 +49,7 @@ public class Dashboard2Controller  {
     @FXML private Label imagePathLabel;
     @FXML private ImageView recipeImageView;
 
+    private final RecipeDAO recipeDAO = new RecipeDAO();
     private String savedImageFileName = null;
     
     @FXML private Recipe selectedRecipe = null;
@@ -133,44 +135,23 @@ public class Dashboard2Controller  {
             return;
         }
         
-            try (Connection conn = getConnection()) {
-                if (selectedRecipe == null) {
-                    // INSERT new
-                    String sql = "INSERT INTO recipes (user_id, name, ingredients, description, category, budget, cooking_time, difficulty, image_file) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                    PreparedStatement stmt = conn.prepareStatement(sql);
-                    stmt.setInt(1, userId);
-                    stmt.setString(2, name);
-                    stmt.setString(3, ingredients);
-                    stmt.setString(4, description);
-                    stmt.setString(5, category);
-                    stmt.setString(6, budget);
-                    stmt.setInt(7, cookingTime);
-                    stmt.setString(8, difficulty);
-                    stmt.setString(9, savedImageFileName); 
-                    stmt.executeUpdate();
-                    statusLabel.setText("Recipe saved successfully.");
-                    statusLabel.setStyle("-fx-text-fill: green;");
-                } else {
-                    // UPDATE existing
-                    String sql = "UPDATE recipes SET name = ?, ingredients = ?, description = ?, category = ?, budget = ?, cooking_time = ?, difficulty = ? WHERE id = ?";
-                    PreparedStatement stmt = conn.prepareStatement(sql);
-                    stmt.setString(1, name);
-                    stmt.setString(2, ingredients);
-                    stmt.setString(3, description);
-                    stmt.setString(4, category);
-                    stmt.setString(5, budget);
-                    stmt.setInt(6, cookingTime);
-                    stmt.setString(7, difficulty);
-                    stmt.setInt(8, selectedRecipe.getId());
-                    stmt.executeUpdate();
-                    statusLabel.setText("Recipe updated: " + name);
-                    statusLabel.setStyle("-fx-text-fill: green;");
-                }
+        try {
+            if (selectedRecipe == null) {
+                Recipe newRecipe = new Recipe(0, name, ingredients, description, category,
+                        budget, cookingTime, difficulty, savedImageFileName);
+                recipeDAO.insert(userId, newRecipe);
+                statusLabel.setText("Recipe saved successfully.");
+                statusLabel.setStyle("-fx-text-fill: green;");
+            } else {
+                Recipe updated = new Recipe(selectedRecipe.getId(), name, ingredients, description,
+                        category, budget, cookingTime, difficulty, selectedRecipe.getImageFile());
+                recipeDAO.update(updated);
+                statusLabel.setText("Recipe updated: " + name);
+                statusLabel.setStyle("-fx-text-fill: green;");
+            }
 
-            // Clear form and refresh
             clearForm();
             loadRecipeCards();
-
         } catch (SQLException e) {
             e.printStackTrace();
             statusLabel.setText("Error saving recipe.");
@@ -207,18 +188,6 @@ public class Dashboard2Controller  {
     }
 
     
-        public Connection getConnection() {
-        try {
-            System.out.println("DB Connected");
-            return DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb",
-                    "root", "password");
-        } catch (Exception e) {
-            System.out.println( "DB not Connected");
-            System.err.println("Error " + e.getMessage());
-            return null;
-        }
-    }
-
     @FXML
     private void handleLogout(ActionEvent event) {
         try {
@@ -249,31 +218,13 @@ public class Dashboard2Controller  {
 
     @FXML
     private void loadRecipeCards() {
-        cardContainer.getChildren().clear(); // clear old cards
+        cardContainer.getChildren().clear();
 
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement("SELECT * FROM recipes WHERE user_id = ?")) {
-
-            stmt.setInt(1, userId);
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                Recipe recipe = new Recipe(
-                    rs.getInt("id"),
-                    rs.getString("name"),
-                    rs.getString("ingredients"),
-                    rs.getString("description"),
-                    rs.getString("category"),
-                    rs.getString("budget"),
-                    rs.getInt("cooking_time"),
-                    rs.getString("difficulty"),
-                    rs.getString("image_file")
-                );
-
+        try {
+            for (Recipe recipe : recipeDAO.findByUserId(userId)) {
                 VBox card = createRecipeCard(recipe);
                 cardContainer.getChildren().add(card);
             }
-
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -432,15 +383,10 @@ public class Dashboard2Controller  {
 
 
     private void deleteRecipe(Recipe recipe) {
-        try (Connection conn = getConnection()) {
-            String sql = "DELETE FROM recipes WHERE id = ?";
-            PreparedStatement stmt = conn.prepareStatement(sql);
-            stmt.setInt(1, recipe.getId());
-            stmt.executeUpdate();
-
+        try {
+            recipeDAO.deleteById(recipe.getId());
             statusLabel.setText("Recipe deleted: " + recipe.getName());
             statusLabel.setStyle("-fx-text-fill: green;");
-
             loadRecipeCards();
         } catch (SQLException e) {
             e.printStackTrace();

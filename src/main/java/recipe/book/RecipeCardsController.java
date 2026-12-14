@@ -10,17 +10,17 @@ import javafx.scene.Scene;
 import javafx.scene.Node;
 import javafx.stage.Stage;
 import javafx.event.ActionEvent;
-import java.sql.*;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.scene.control.Button;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
-
-
+import recipe.book.dao.RecipeDAO;
 
 public class RecipeCardsController {
+    private final RecipeDAO recipeDAO = new RecipeDAO();
     @FXML private FlowPane cardContainer;
     @FXML private TextField searchField;
     @FXML private CheckBox catBreakfast, catLunch, catDinner;
@@ -56,27 +56,20 @@ public class RecipeCardsController {
 
     @FXML
     private void loadRecipeCards() {
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password");
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT id, name, ingredients, description, category, budget, cooking_time, difficulty, image_file FROM recipes")) {
-
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String name = rs.getString("name");
-                String description = rs.getString("description");
-                String ingredients = rs.getString("ingredients");
-                String category = rs.getString("category");
-                String budget = rs.getString("budget");
-                int time = rs.getInt("cooking_time");
-                String difficulty = rs.getString("difficulty");
-                String imageFile = rs.getString("image_file");
-
-                VBox card = createRecipeCard(id, name, description, category, budget, time, difficulty, ingredients, imageFile);
-
-                cardContainer.getChildren().add(card);
-            }
+        try {
+            renderRecipes(recipeDAO.findAll());
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    private void renderRecipes(List<Recipe> recipes) {
+        for (Recipe r : recipes) {
+            VBox card = createRecipeCard(
+                    r.getId(), r.getName(), r.getDescription(), r.getCategory(),
+                    r.getBudget(), r.getCookingTime(), r.getDifficulty(),
+                    r.getIngredients(), r.getImageFile());
+            cardContainer.getChildren().add(card);
         }
     }
 
@@ -198,117 +191,51 @@ card.getChildren().add(actionRow);
     return card;
 }
 
-private int getLoveCountForRecipe(int recipeId) {
-    String sql = "SELECT COUNT(*) FROM loved_recipes WHERE recipe_id = ?";
-    try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password");
-         PreparedStatement stmt = conn.prepareStatement(sql)) {
-        stmt.setInt(1, recipeId);
-        ResultSet rs = stmt.executeQuery();
-        if (rs.next()) {
-            return rs.getInt(1);
+    private int getLoveCountForRecipe(int recipeId) {
+        try {
+            return recipeDAO.getLoveCount(recipeId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return 0;
         }
-    } catch (SQLException e) {
-        e.printStackTrace();
     }
-    return 0;
-}
 
-
-private boolean isRecipeLovedByUser(int recipeId, int userId) {
-    String sql = "SELECT COUNT(*) FROM loved_recipes WHERE user_id = ? AND recipe_id = ?";
-    try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password");
-         PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-        stmt.setInt(1, userId);
-        stmt.setInt(2, recipeId);
-        ResultSet rs = stmt.executeQuery();
-
-        return rs.next() && rs.getInt(1) > 0;
-
-    } catch (SQLException e) {
-        e.printStackTrace();
-    }
-    return false;
-}
-
-
-private void toggleLoveForRecipe(int recipeId, int userId, Button loveBtn, Label loveCountLabel) {
-    String checkSql = "SELECT * FROM loved_recipes WHERE user_id = ? AND recipe_id = ?";
-    String insertSql = "INSERT INTO loved_recipes (user_id, recipe_id) VALUES (?, ?)";
-    String deleteSql = "DELETE FROM loved_recipes WHERE user_id = ? AND recipe_id = ?";
-
-    try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password")) {
-        PreparedStatement checkStmt = conn.prepareStatement(checkSql);
-        checkStmt.setInt(1, userId);
-        checkStmt.setInt(2, recipeId);
-        ResultSet rs = checkStmt.executeQuery();
-
-        if (rs.next()) {
-            // Already loved → remove love
-            PreparedStatement deleteStmt = conn.prepareStatement(deleteSql);
-            deleteStmt.setInt(1, userId);
-            deleteStmt.setInt(2, recipeId);
-            deleteStmt.executeUpdate();
-            loveBtn.setText("♡");
-        } else {
-            // Not yet loved → add love
-            PreparedStatement insertStmt = conn.prepareStatement(insertSql);
-            insertStmt.setInt(1, userId);
-            insertStmt.setInt(2, recipeId);
-            insertStmt.executeUpdate();
-            loveBtn.setText("❤️");
+    private boolean isRecipeLovedByUser(int recipeId, int userId) {
+        try {
+            return recipeDAO.isLoved(userId, recipeId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
         }
-
-        // Update love count label
-        loveCountLabel.setText(String.valueOf(getLoveCountForRecipe(recipeId)));
-
-    } catch (SQLException e) {
-        e.printStackTrace();
     }
-}
 
-
-private boolean isRecipeAlreadySaved(int recipeId, int userId) {
-    try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password")) {
-        String sql = "SELECT COUNT(*) FROM saved_recipes WHERE user_id = ? AND recipe_id = ?";
-        PreparedStatement stmt = conn.prepareStatement(sql);
-        stmt.setInt(1, userId);
-        stmt.setInt(2, recipeId);
-        ResultSet rs = stmt.executeQuery();
-        if (rs.next()) {
-            return rs.getInt(1) > 0;
+    private void toggleLoveForRecipe(int recipeId, int userId, Button loveBtn, Label loveCountLabel) {
+        try {
+            boolean nowLoved = recipeDAO.toggleLove(userId, recipeId);
+            loveBtn.setText(nowLoved ? "Loved" : "Love");
+            loveCountLabel.setText(String.valueOf(getLoveCountForRecipe(recipeId)));
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
-    } catch (SQLException e) {
-        e.printStackTrace();
     }
-    return false;
-}
 
-
-private void saveRecipeForUser(int recipeId) {
-    try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password");) {
-        String checkSql = "SELECT * FROM saved_recipes WHERE user_id = ? AND recipe_id = ?";
-        PreparedStatement checkStmt = conn.prepareStatement(checkSql);
-        checkStmt.setInt(1, Session.loggedInUserId);
-        checkStmt.setInt(2, recipeId);
-        ResultSet rs = checkStmt.executeQuery();
-
-        if (rs.next()) {
-            // Already saved
-            System.out.println("Already saved.");
-        } else {
-            String insertSql = "INSERT INTO saved_recipes (user_id, recipe_id) VALUES (?, ?)";
-            PreparedStatement stmt = conn.prepareStatement(insertSql);
-            stmt.setInt(1, Session.loggedInUserId);
-            stmt.setInt(2, recipeId);
-            stmt.executeUpdate();
-
-            System.out.println("Recipe saved.");
+    private boolean isRecipeAlreadySaved(int recipeId, int userId) {
+        try {
+            return recipeDAO.isSaved(userId, recipeId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
         }
-    } catch (SQLException e) {
-        e.printStackTrace();
     }
-}
+
+    private void saveRecipeForUser(int recipeId) {
+        try {
+            boolean saved = recipeDAO.saveRecipe(Session.loggedInUserId, recipeId);
+            System.out.println(saved ? "Recipe saved." : "Already saved.");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
 
 
     @FXML
@@ -375,32 +302,11 @@ private void saveRecipeForUser(int recipeId) {
     
     @FXML
     private void handleSearch(ActionEvent event) {
-        String searchTerm = searchField.getText().trim().toLowerCase();
-
+        String searchTerm = searchField.getText().trim();
         cardContainer.getChildren().clear();
 
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password");
-             PreparedStatement stmt = conn.prepareStatement("SELECT id, name, ingredients, description, category, budget, cooking_time, difficulty, image_file FROM recipes WHERE LOWER(name) LIKE ?")) {
-
-            stmt.setString(1, "%" + searchTerm + "%");
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String name = rs.getString("name");
-                String description = rs.getString("description");
-                String ingredients = rs.getString("ingredients");
-                String category = rs.getString("category");
-                String budget = rs.getString("budget");
-                int time = rs.getInt("cooking_time");
-                String difficulty = rs.getString("difficulty");
-                String imageFile = rs.getString("image_file");
-
-                VBox card = createRecipeCard(id, name, description, category, budget, time, difficulty, ingredients, imageFile);
-
-                cardContainer.getChildren().add(card);
-            }
-
+        try {
+            renderRecipes(recipeDAO.findByNameContaining(searchTerm));
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -410,8 +316,7 @@ private void saveRecipeForUser(int recipeId) {
     private void handleFilter(ActionEvent event) {
         cardContainer.getChildren().clear();
 
-        // Collect inputs
-        String searchTerm = searchField.getText().trim().toLowerCase();
+        String searchTerm = searchField.getText().trim();
 
         List<String> selectedCategories = new ArrayList<>();
         if (catBreakfast.isSelected()) selectedCategories.add("Breakfast");
@@ -430,65 +335,12 @@ private void saveRecipeForUser(int recipeId) {
 
         String minTimeStr = minTimeField.getText().trim();
         String maxTimeStr = maxTimeField.getText().trim();
+        Integer minTime = minTimeStr.isEmpty() ? null : Integer.parseInt(minTimeStr);
+        Integer maxTime = maxTimeStr.isEmpty() ? null : Integer.parseInt(maxTimeStr);
 
-        // Build query
-        StringBuilder query = new StringBuilder("SELECT id, name, ingredients, description, category, budget, cooking_time, difficulty, image_file FROM recipes WHERE 1=1");
-
-        if (!searchTerm.isEmpty()) {
-            query.append(" AND LOWER(name) LIKE ?");
-        }
-
-        if (!selectedCategories.isEmpty()) {
-            query.append(" AND category IN (").append("?,".repeat(selectedCategories.size()).replaceAll(",$", "")).append(")");
-        }
-
-        if (!selectedDifficulties.isEmpty()) {
-            query.append(" AND difficulty IN (").append("?,".repeat(selectedDifficulties.size()).replaceAll(",$", "")).append(")");
-        }
-
-        if (!selectedBudgets.isEmpty()) {
-            query.append(" AND budget IN (").append("?,".repeat(selectedBudgets.size()).replaceAll(",$", "")).append(")");
-        }
-
-        if (!minTimeStr.isEmpty()) {
-            query.append(" AND cooking_time >= ?");
-        }
-
-        if (!maxTimeStr.isEmpty()) {
-            query.append(" AND cooking_time <= ?");
-        }
-
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password");
-             PreparedStatement stmt = conn.prepareStatement(query.toString())) {
-
-            int index = 1;
-
-            if (!searchTerm.isEmpty()) stmt.setString(index++, "%" + searchTerm + "%");
-            for (String cat : selectedCategories) stmt.setString(index++, cat);
-            for (String diff : selectedDifficulties) stmt.setString(index++, diff);
-            for (String bud : selectedBudgets) stmt.setString(index++, bud);
-            if (!minTimeStr.isEmpty()) stmt.setInt(index++, Integer.parseInt(minTimeStr));
-            if (!maxTimeStr.isEmpty()) stmt.setInt(index++, Integer.parseInt(maxTimeStr));
-
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String name = rs.getString("name");
-                String description = rs.getString("description"); 
-                String ingredients = rs.getString("ingredients"); 
-                String category = rs.getString("category");
-                String budget = rs.getString("budget");
-                int time = rs.getInt("cooking_time");
-                String difficulty = rs.getString("difficulty");
-                String imageFile = rs.getString("image_file");
-
-
-                VBox card = createRecipeCard(id, name, description, category, budget, time, difficulty, ingredients, imageFile);
-
-                cardContainer.getChildren().add(card);
-            }
-
+        try {
+            renderRecipes(recipeDAO.findFiltered(
+                    searchTerm, selectedCategories, selectedDifficulties, selectedBudgets, minTime, maxTime));
         } catch (Exception e) {
             e.printStackTrace();
         }

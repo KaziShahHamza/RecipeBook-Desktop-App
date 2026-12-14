@@ -9,20 +9,19 @@ package recipe.book;
  * @author LAPTOPBD
  */
 
-import java.io.IOException;
-import javafx.fxml.FXML;
-import javafx.scene.control.TextField;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.Label;
-import javafx.scene.control.Button;
+import java.util.Optional;
 import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import javafx.scene.Node;
-import java.sql.*;
-
+import recipe.book.dao.UserDAO;
 
 public class LoginController {
     @FXML private TextField usernameField;
@@ -30,53 +29,38 @@ public class LoginController {
     @FXML private Label errorLabel;
     @FXML private Button loginButton;
 
+    private final UserDAO userDAO = new UserDAO();
+
     @FXML
     private void handleLogin(ActionEvent event) {
-    String username = usernameField.getText();
-    String password = passwordField.getText();
+        String username = usernameField.getText();
+        String password = passwordField.getText();
 
-    try (Connection conn = DriverManager.getConnection(
-            "jdbc:mysql://localhost:3306/recipedb", "root", "password")) {
+        try {
+            Optional<Integer> userIdOpt = userDAO.authenticate(username, password);
+            if (userIdOpt.isEmpty()) {
+                errorLabel.setText("Invalid username or password.");
+                return;
+            }
 
-        // Step 1: Check if username exists
-        String checkUserSql = "SELECT password_hash, id FROM users WHERE username = ?";
-        PreparedStatement checkStmt = conn.prepareStatement(checkUserSql);
-        checkStmt.setString(1, username);
-        ResultSet rs = checkStmt.executeQuery();
+            int userId = userIdOpt.get();
+            Session.loggedInUserId = userId;
+            Session.loggedInUsername = username;
 
-        if (!rs.next()) {
-            errorLabel.setText("User not found");
-            return;
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("dashboard2.fxml"));
+            Parent root = loader.load();
+            Dashboard2Controller dashboardController = loader.getController();
+            dashboardController.setUser(userId, username);
+
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.setTitle("Dashboard - " + username);
+            stage.show();
+        } catch (Exception e) {
+            errorLabel.setText("An error occurred. Please try again.");
+            e.printStackTrace();
         }
-
-        // Step 2: Validate password
-        String storedHashedPassword = rs.getString("password_hash");
-        int userId = rs.getInt("id");
-
-        if (!HashUtil.checkPassword(password, storedHashedPassword)) {
-            errorLabel.setText("Incorrect password.");
-            return;
-        }
-        
-        Session.loggedInUserId = userId;
-        Session.loggedInUsername = username;
-
-        // Step 3: Load dashboard
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("dashboard2.fxml"));
-        Parent root = loader.load();
-        Dashboard2Controller dashboardController = loader.getController();
-        dashboardController.setUser(userId, username);
-
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        stage.setScene(new Scene(root));
-        stage.setTitle("Dashboard - " + username);
-        stage.show();
-
-    } catch (Exception e) {
-        errorLabel.setText("An error occurred. Please try again.");
-        e.printStackTrace();
     }
-}
 
     @FXML
     private void handleSignupLink(ActionEvent event) {
