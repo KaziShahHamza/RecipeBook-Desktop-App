@@ -103,4 +103,4 @@ RecipeBook-Desktop-App/
 ## Contact
 
 - **Author**: Kazi Shah Hamza
-- **Email**: kazishahhamza01@gmail.com
+- **Email**: kazihamza.swe@gmail.com
