@@ -173,6 +173,7 @@ public class MainShellController {
     }
 
     private void setContentNode(Node node) {
+        UIHelper.boostScrollSpeed(node);
         node.setOpacity(0.0);
         contentPane.getChildren().setAll(node);
         FadeTransition fade = new FadeTransition(Duration.millis(160), node);

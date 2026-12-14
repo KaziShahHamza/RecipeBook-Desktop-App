@@ -17,6 +17,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
@@ -28,9 +30,9 @@ import javafx.util.Duration;
  */
 public final class UIHelper {
 
-    public static final double WINDOW_WIDTH = 1100.0;
+    public static final double WINDOW_WIDTH = 1170.0;
     public static final double WINDOW_HEIGHT = 700.0;
-    private static final double MIN_WINDOW_WIDTH = 960.0;
+    private static final double MIN_WINDOW_WIDTH = 1030.0;
     private static final double MIN_WINDOW_HEIGHT = 640.0;
     private static final String THEME_CSS = "/recipe/book/app-theme.css";
 
@@ -248,6 +250,45 @@ public final class UIHelper {
                 + "-fx-background-radius: 12;"
         );
         return box;
+    }
+
+    /**
+     * Boosts mouse-wheel scroll speed on all {@link ScrollPane} descendants of {@code root}
+     * to overcome JavaFX's slow default desktop scroll increment.
+     *
+     * @param root root node whose subtree should be enhanced
+     */
+    public static void boostScrollSpeed(Node root) {
+        if (root == null) {
+            return;
+        }
+        for (Node node : root.lookupAll(".scroll-pane")) {
+            if (node instanceof ScrollPane scrollPane) {
+                enableFastScroll(scrollPane);
+            }
+        }
+        if (root instanceof ScrollPane scrollPane) {
+            enableFastScroll(scrollPane);
+        }
+    }
+
+    private static void enableFastScroll(ScrollPane scrollPane) {
+        scrollPane.addEventFilter(ScrollEvent.SCROLL, event -> {
+            if (event.getDeltaY() == 0 || scrollPane.getContent() == null) {
+                return;
+            }
+            double contentHeight = scrollPane.getContent().getBoundsInLocal().getHeight();
+            double viewportHeight = scrollPane.getViewportBounds().getHeight();
+            double scrollableHeight = contentHeight - viewportHeight;
+            if (scrollableHeight <= 0) {
+                return;
+            }
+            // Multiply default wheel delta for responsive vertical scrolling.
+            double delta = (event.getDeltaY() * 3.5) / scrollableHeight;
+            double next = Math.max(0.0, Math.min(1.0, scrollPane.getVvalue() - delta));
+            scrollPane.setVvalue(next);
+            event.consume();
+        });
     }
 
     /**

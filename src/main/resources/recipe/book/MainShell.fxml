@@ -10,7 +10,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="recipe.book.MainShellController"
-            prefWidth="1100.0" prefHeight="700.0">
+            prefWidth="1170.0" prefHeight="700.0">
 
     <left>
         <VBox prefWidth="220.0" minWidth="220.0" maxWidth="220.0" spacing="8.0" styleClass="sidebar">

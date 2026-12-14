@@ -31,28 +31,28 @@
             <Button text="Reset" onAction="#handleResetFilters" styleClass="ghost-button" />
         </HBox>
 
-        <HBox spacing="20.0" alignment="CENTER_LEFT">
-            <HBox spacing="8.0" alignment="CENTER_LEFT">
-                <Label text="Category:" styleClass="section-label" />
-                <CheckBox fx:id="catBreakfast" text="Breakfast" />
-                <CheckBox fx:id="catLunch" text="Lunch" />
-                <CheckBox fx:id="catDinner" text="Dinner" />
+        <FlowPane hgap="22.0" vgap="10.0">
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Category:" styleClass="section-label" minWidth="-Infinity" />
+                <CheckBox fx:id="catBreakfast" text="Breakfast" minWidth="-Infinity" />
+                <CheckBox fx:id="catLunch" text="Lunch" minWidth="-Infinity" />
+                <CheckBox fx:id="catDinner" text="Dinner" minWidth="-Infinity" />
             </HBox>
 
-            <HBox spacing="8.0" alignment="CENTER_LEFT">
-                <Label text="Difficulty:" styleClass="section-label" />
-                <CheckBox fx:id="diffEasy" text="Easy" />
-                <CheckBox fx:id="diffMedium" text="Medium" />
-                <CheckBox fx:id="diffHard" text="Hard" />
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Difficulty:" styleClass="section-label" minWidth="-Infinity" />
+                <CheckBox fx:id="diffEasy" text="Easy" minWidth="-Infinity" />
+                <CheckBox fx:id="diffMedium" text="Medium" minWidth="-Infinity" />
+                <CheckBox fx:id="diffHard" text="Hard" minWidth="-Infinity" />
             </HBox>
 
-            <HBox spacing="8.0" alignment="CENTER_LEFT">
-                <Label text="Budget:" styleClass="section-label" />
-                <CheckBox fx:id="budget100" text="100" />
-                <CheckBox fx:id="budget250" text="250" />
-                <CheckBox fx:id="budget500" text="500" />
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Budget:" styleClass="section-label" minWidth="-Infinity" />
+                <CheckBox fx:id="budget100" text="100" minWidth="-Infinity" />
+                <CheckBox fx:id="budget250" text="250" minWidth="-Infinity" />
+                <CheckBox fx:id="budget500" text="500" minWidth="-Infinity" />
             </HBox>
-        </HBox>
+        </FlowPane>
     </VBox>
 
     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="card-scroll">

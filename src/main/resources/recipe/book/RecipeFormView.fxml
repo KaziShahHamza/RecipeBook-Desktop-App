@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -50,34 +51,34 @@
                         </VBox>
                     </HBox>
 
-                    <HBox spacing="24.0">
+                    <FlowPane hgap="28.0" vgap="12.0">
                         <VBox spacing="6.0">
-                            <Label text="Category" styleClass="section-label" />
+                            <Label text="Category" styleClass="section-label" minWidth="-Infinity" />
                             <HBox spacing="12.0">
-                                <RadioButton fx:id="breakfastRadio" text="Breakfast" />
-                                <RadioButton fx:id="lunchRadio" text="Lunch" />
-                                <RadioButton fx:id="dinnerRadio" text="Dinner" />
+                                <RadioButton fx:id="breakfastRadio" text="Breakfast" minWidth="-Infinity" />
+                                <RadioButton fx:id="lunchRadio" text="Lunch" minWidth="-Infinity" />
+                                <RadioButton fx:id="dinnerRadio" text="Dinner" minWidth="-Infinity" />
                             </HBox>
                         </VBox>
 
                         <VBox spacing="6.0">
-                            <Label text="Budget" styleClass="section-label" />
+                            <Label text="Budget" styleClass="section-label" minWidth="-Infinity" />
                             <HBox spacing="12.0">
-                                <RadioButton fx:id="budget100" text="100" />
-                                <RadioButton fx:id="budget250" text="250" />
-                                <RadioButton fx:id="budget500" text="500" />
+                                <RadioButton fx:id="budget100" text="100" minWidth="-Infinity" />
+                                <RadioButton fx:id="budget250" text="250" minWidth="-Infinity" />
+                                <RadioButton fx:id="budget500" text="500" minWidth="-Infinity" />
                             </HBox>
                         </VBox>
 
                         <VBox spacing="6.0">
-                            <Label text="Difficulty" styleClass="section-label" />
+                            <Label text="Difficulty" styleClass="section-label" minWidth="-Infinity" />
                             <HBox spacing="12.0">
-                                <RadioButton fx:id="easyRadio" text="Easy" />
-                                <RadioButton fx:id="mediumRadio" text="Medium" />
-                                <RadioButton fx:id="hardRadio" text="Hard" />
+                                <RadioButton fx:id="easyRadio" text="Easy" minWidth="-Infinity" />
+                                <RadioButton fx:id="mediumRadio" text="Medium" minWidth="-Infinity" />
+                                <RadioButton fx:id="hardRadio" text="Hard" minWidth="-Infinity" />
                             </HBox>
                         </VBox>
-                    </HBox>
+                    </FlowPane>
 
                     <VBox spacing="5.0">
                         <Label text="Ingredients" styleClass="section-label" />
