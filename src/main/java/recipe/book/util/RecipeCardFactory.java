@@ -8,6 +8,7 @@ import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -120,8 +121,9 @@ public final class RecipeCardFactory {
             ImageView imageView = new ImageView(image);
             imageView.setFitWidth(PHOTO_WIDTH);
             imageView.setFitHeight(PHOTO_HEIGHT);
-            imageView.setPreserveRatio(false);
+            imageView.setPreserveRatio(true);
             imageView.setSmooth(true);
+            applyCenterCrop(imageView, image, PHOTO_WIDTH, PHOTO_HEIGHT);
 
             Rectangle clip = new Rectangle(PHOTO_WIDTH, PHOTO_HEIGHT);
             clip.setArcWidth(20);
@@ -161,7 +163,8 @@ public final class RecipeCardFactory {
     }
 
     /**
-     * Loads a recipe image from the local resources directory or classpath.
+     * Loads a recipe image at its natural aspect ratio from the local resources
+     * directory or classpath.
      *
      * @param imageFile filename stored on the recipe record
      * @return loaded {@link Image}, or {@code null} if unavailable
@@ -172,13 +175,34 @@ public final class RecipeCardFactory {
         }
         File diskFile = new File("src/main/resources/images/" + imageFile);
         if (diskFile.exists()) {
-            return new Image(diskFile.toURI().toString(), PHOTO_WIDTH, PHOTO_HEIGHT, false, true);
+            return new Image(diskFile.toURI().toString(), 0, 0, true, true);
         }
         URL resource = RecipeCardFactory.class.getResource("/images/" + imageFile);
         if (resource != null) {
-            return new Image(resource.toExternalForm(), PHOTO_WIDTH, PHOTO_HEIGHT, false, true);
+            return new Image(resource.toExternalForm(), 0, 0, true, true);
         }
         return null;
+    }
+
+    private static void applyCenterCrop(ImageView imageView, Image image, double targetW, double targetH) {
+        double imgW = image.getWidth();
+        double imgH = image.getHeight();
+        if (imgW <= 0 || imgH <= 0) {
+            return;
+        }
+        double targetRatio = targetW / targetH;
+        double imgRatio = imgW / imgH;
+
+        double cropW = imgW;
+        double cropH = imgH;
+        if (imgRatio > targetRatio) {
+            cropW = imgH * targetRatio;
+        } else {
+            cropH = imgW / targetRatio;
+        }
+        double x = (imgW - cropW) / 2.0;
+        double y = (imgH - cropH) / 2.0;
+        imageView.setViewport(new Rectangle2D(x, y, cropW, cropH));
     }
 
     private static boolean isInsideButton(Object target) {
