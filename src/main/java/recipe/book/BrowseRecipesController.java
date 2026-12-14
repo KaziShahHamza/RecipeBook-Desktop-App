@@ -171,8 +171,8 @@ public class BrowseRecipesController {
 
         Button loveBtn = new Button();
         RecipeCardFactory.updateLoveButton(loveBtn, loved, count);
+        UIHelper.applyButtonFeedback(loveBtn);
         if (Session.isLoggedIn()) {
-            UIHelper.applyButtonFeedback(loveBtn);
             loveBtn.setOnAction(e -> {
                 try {
                     boolean nowLoved = recipeDAO.toggleLove(Session.loggedInUserId, recipe.getId());
@@ -182,8 +182,8 @@ public class BrowseRecipesController {
                 }
             });
         } else {
-            loveBtn.setDisable(true);
             loveBtn.setTooltip(new Tooltip("Sign in to love recipes"));
+            loveBtn.setOnAction(e -> UIHelper.showToast(cardContainer, "Sign in to love recipes."));
         }
 
         HBox box = new HBox(loveBtn);

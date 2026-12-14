@@ -16,6 +16,8 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -68,7 +70,7 @@ public final class RecipeCardFactory {
      * @return a styled {@link VBox} ready for optional action buttons
      */
     public static VBox createCard(Recipe recipe, Consumer<Recipe> onOpen) {
-        return createCard(recipe, 12, 270, sourceNode -> {
+        return createCard(recipe, 12, 325, sourceNode -> {
             if (onOpen != null) {
                 onOpen.accept(recipe);
             }
@@ -104,7 +106,11 @@ public final class RecipeCardFactory {
         descLabel.setWrapText(true);
         descLabel.getStyleClass().add("recipe-card-meta");
 
-        card.getChildren().addAll(photoBanner, nameLabel, badges, descLabel);
+        // Push any caller-added footer actions to a consistent bottom baseline across cards.
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        card.getChildren().addAll(photoBanner, nameLabel, badges, descLabel, spacer);
 
         // Ignore clicks on embedded action buttons so Edit/Delete/Save/Love do not trigger navigation.
         card.setOnMouseClicked(event -> {
