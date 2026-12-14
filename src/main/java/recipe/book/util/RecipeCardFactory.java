@@ -53,13 +53,15 @@ public final class RecipeCardFactory {
      */
     public static VBox createBaseCard(Recipe recipe, String originView, double padding, double prefHeight) {
         VBox card = new VBox(6);
-        card.setPadding(new Insets(padding));
-        card.setPrefSize(200, prefHeight);
+        card.setPadding(new Insets(Math.max(padding, 14)));
+        card.setPrefWidth(230);
+        card.setMinHeight(prefHeight);
         card.setStyle(CARD_STYLE);
         card.setCursor(Cursor.HAND);
         attachHoverAnimation(card);
 
         Label nameLabel = new Label(recipe.getName());
+        nameLabel.setWrapText(true);
         nameLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #A04000;");
 
         Label descLabel = new Label(UIHelper.shorten(recipe.getDescription(), 80));

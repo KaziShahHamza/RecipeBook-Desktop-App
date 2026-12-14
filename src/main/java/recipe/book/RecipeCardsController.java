@@ -44,6 +44,10 @@ public class RecipeCardsController {
     private final PauseTransition searchDebounce = new PauseTransition(Duration.millis(180));
 
     @FXML private void initialize() {
+        usernameLabel.managedProperty().bind(usernameLabel.visibleProperty());
+        loginButton.managedProperty().bind(loginButton.visibleProperty());
+        logoutButton.managedProperty().bind(logoutButton.visibleProperty());
+
         if (Session.isLoggedIn()) {
             backButton.setText("Back to Home");
             usernameLabel.setText("User: " + Session.loggedInUsername);
