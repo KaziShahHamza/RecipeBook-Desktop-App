@@ -1,114 +1,105 @@
-# RecipeBook – JavaFX Desktop App
+# RecipeBook - JavaFX Desktop App
 
-A personal and social recipe management application built with JavaFX and MySQL. Users can sign up, log in, save their favorite recipes, and explore a variety of dishes with filters, images, and interactive cards.
+A personal and social recipe management desktop application built with **JavaFX 17**, **Maven**, and **MySQL**. Users can sign up, log in, create and manage their own recipes with photos, browse all community dishes with live search and filters, bookmark favorites, and love recipes.
+
+---
+
+## Screenshots
+
+### Browse All Recipes
+![Browse All Recipes](docs/screenshots/browse.png)
+
+### My Recipes
+![My Recipes](docs/screenshots/my-recipes.png)
+
+### Recipe Details
+![Recipe Details](docs/screenshots/recipe-details.png)
+
+### Add / Edit Recipe
+![Add New Recipe](docs/screenshots/add-recipe.png)
+
+### Saved Recipes
+![Saved Recipes](docs/screenshots/saved.png)
+
+### Login
+![Login](docs/screenshots/login.png)
 
 ---
 
 ## Features
 
-- User Sign Up / Login with hashed password storage
-- Add, edit, and delete your own recipes
-- Browse recipes from all users with cards
-- Save and Love recipes like social media
-- Image support for recipes
-- Filter by category, budget, difficulty
-- View saved recipes in a separate section
+- **Authentication & Guest Mode**: Sign up and log in with hashed password storage, Enter-key submission, and asynchronous loading feedback. Guests can browse all recipes and view details in the same unified sidebar shell.
+- **Persistent Sidebar Shell**: Refined Warm Culinary theme (`1170x700`) with an espresso navigation sidebar and smooth fade transitions across views.
+- **Visual Photo Recipe Cards**: Center-cropped recipe thumbnails with cooking-time overlay pills, category/difficulty/budget badges, and social-media style heart love toggles.
+- **Full Recipe CRUD**: Dedicated Add / Edit Recipe form with validation, photo preview/upload, and one-click deletion.
+- **Live Search & Multi-Filter**: Filter by name, category (`Breakfast`, `Lunch`, `Dinner`), difficulty (`Easy`, `Medium`, `Hard`), budget, and cooking time range.
+- **Saved Recipes**: Bookmark dishes and manage your saved collection in a dedicated tab.
+- **Automatic Demo Seeding**: Creates the `recipe_book` schema and populates sample recipes on first startup.
 
 ---
 
 ## Requirements
 
-- Java 17 or above  
-- JavaFX SDK  
-- MySQL Server (Workbench/XAMPP)  
-- NetBeans or any Java IDE (optional)
+- **Java 17** or newer
+- **Apache Maven 3.8+**
+- **MySQL Server 8.0+** (or MariaDB)
 
 ---
 
-## How to Run This App
+## Getting Started
 
-### 1. Clone or Copy the Project Folder
+### 1. Clone the Repository
 
-Make sure the entire `RecipeBook` project folder (with `src/`, `images/`, `FXML/`, and `.java` files) is copied.
+```bash
+git clone https://github.com/KaziShahHamza/RecipeBook-Desktop-App.git
+cd RecipeBook-Desktop-App
+```
 
----
+### 2. Configure Database Credentials
 
-### 2. Set Up the Database
+Create or update `src/main/resources/db.properties` with your local MySQL credentials (or provide `DB_URL`, `DB_USER`, and `DB_PASSWORD` as environment variables):
 
-1. Install **MySQL** on your system (Workbench or XAMPP).
-2. Create a database named `recipe_book` (or your preferred name).
-3. Import the SQL file:
-   - Use MySQL Workbench → File → Open SQL Script → Run.
-4. Ensure the table structure includes:
-   - `users`, `recipes`, `saved_recipes`, `loves`
+```properties
+db.url=jdbc:mysql://localhost:3306/recipe_book?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+db.user=root
+db.password=your_password
+```
 
-### 3. Configure DB in the App
+On first launch, `DatabaseSeeder` automatically runs `src/main/resources/db/schema.sql` and `src/main/resources/db/seed.sql` to create the tables (`users`, `recipes`, `saved_recipes`, `loved_recipes`) and insert demo data.
 
-In `DBUtil.java` or wherever the database connection is made, update:
+### 3. Build and Run with Maven
 
-```java
-private static final String DB_URL = "jdbc:mysql://localhost:3306/recipe_book";
-private static final String DB_USER = "your_username";
-private static final String DB_PASSWORD = "your_password";
+```bash
+mvn compile
+mvn javafx:run
 ```
 
 ---
 
-### 4. Add Recipe Images
+## Project Structure
 
-- Place all recipe images inside the `/images` folder.
-- Store only relative paths in the database like:
-
-  ```text
-  images/biryani.jpg
-  ```
-
-- Make sure image loading uses:
-
-  ```java
-  new Image(getClass().getResourceAsStream(imageFile));
-  ```
-
----
-
-### 5. Run the App
-
-You can:
-
-- Run using **NetBeans** (`REcipeBook.java`)
-- Or build a **JAR file**:
-  - Right click project → Build
-  - Run using:
-
-    ```bash
-    java -jar dist/RecipeBook.jar
-    ```
-
----
-
-## Tips
-
-- Only logged-in users can **save** or **love** recipes.
-- Recipe cards show **Love Count** and **Save/Unsave** toggle.
-- Recipes are filterable by category, budget, and difficulty.
-- Images and database must exist on the new PC.
-
-
----
-
-## Folder Structure
-
+```text
+RecipeBook-Desktop-App/
+├── pom.xml
+├── docs/
+│   └── screenshots/             # Application screenshots
+└── src/main/
+    ├── java/recipe/book/
+    │   ├── RecipeBook.java      # Application entry point
+    │   ├── config/              # DBUtil and externalized db.properties loading
+    │   ├── dao/                 # UserDAO, RecipeDAO, and DatabaseSeeder
+    │   ├── util/                # UIHelper and RecipeCardFactory
+    │   └── *.java               # JavaFX controllers, Recipe model, Session, Validator, HashUtil
+    └── resources/
+        ├── db.properties        # Database connection configuration
+        ├── db/                  # schema.sql and seed.sql
+        ├── images/              # Recipe photos
+        └── recipe/book/         # FXML views and app-theme.css
 ```
-RecipeBook/
-├── src/
-│   └── recipe/book/
-├── images/
-│   └── biryani.jpg, burger.jpg, ...
 
 ---
 
-## 📧 Contact
+## Contact
 
-Author: Kazi Shah Hamza  
-Email: kazishahhamza01@gmail.com
-
+- **Author**: Kazi Shah Hamza
+- **Email**: kazishahhamza01@gmail.com
