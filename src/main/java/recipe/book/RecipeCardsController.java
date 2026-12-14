@@ -18,6 +18,8 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import recipe.book.dao.RecipeDAO;
+import recipe.book.util.RecipeCardFactory;
+import recipe.book.util.UIHelper;
 
 public class RecipeCardsController {
     private final RecipeDAO recipeDAO = new RecipeDAO();
@@ -74,122 +76,58 @@ public class RecipeCardsController {
     }
 
 
-private VBox createRecipeCard(int id, String name, String description, String category, String budget, int time, String difficulty, String ingredients, String imageFile) {
-    VBox card = new VBox(6);
-    card.setPadding(new Insets(10));
-    card.setPrefSize(200, 200);
-    card.setStyle("""
-        -fx-background-color: #ffffff;
-        -fx-border-color: #D35400;
-        -fx-border-radius: 10;
-        -fx-background-radius: 10;
-        -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 4, 0, 2, 2);
-    """);
+    /**
+     * Builds a browseable recipe card with Save and Love controls for logged-in users.
+     */
+    private VBox createRecipeCard(int id, String name, String description, String category,
+            String budget, int time, String difficulty, String ingredients, String imageFile) {
+        Recipe recipe = new Recipe(id, name, ingredients, description, category, budget, time, difficulty, imageFile);
+        VBox card = RecipeCardFactory.createBaseCard(recipe, "recipescards", 10, 200);
 
-    Label nameLabel = new Label(name);
-    nameLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #A04000;");
-
-    Label descLabel = new Label(shorten(description, 80));
-    descLabel.setWrapText(true);
-    descLabel.setStyle("-fx-text-fill: #4E342E;");
-
-    Label categoryLabel = new Label("Category: " + (category != null ? category : "N/A"));
-    Label budgetLabel = new Label("Budget: " + (budget != null ? budget : "N/A"));
-    Label timeLabel = new Label("Time: " + time + " min");
-    Label difficultyLabel = new Label("Difficulty: " + (difficulty != null ? difficulty : "N/A"));
-    Label ingredientsLabel = new Label(ingredients);
-
-    for (Label lbl : List.of(categoryLabel, budgetLabel, timeLabel, difficultyLabel, ingredientsLabel)) {
-        lbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #4E342E;");
-    }
-
-
-
-    // Handle card click (not on button) for detail view
-    card.setOnMouseClicked(event -> {
-        if (!(event.getTarget() instanceof Button)) {
-            try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("RecipeDetails.fxml"));
-                Parent detailRoot = loader.load();
-
-                RecipeDetailsController controller = loader.getController();
-                controller.setRecipe(
-                    new Recipe(id, name, ingredients, description, category, budget, time, difficulty, imageFile),
-                    "recipescards"
-                );
-
-                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                stage.setScene(new Scene(detailRoot));
-                stage.setTitle("Recipe Details - " + name);
-            } catch (Exception e) {
-                e.printStackTrace();
+        if (Session.loggedInUserId != -1) {
+            Button saveBtn = new Button();
+            saveBtn.setPrefWidth(100);
+            if (isRecipeAlreadySaved(id, Session.loggedInUserId)) {
+                markAsSaved(saveBtn);
+            } else {
+                saveBtn.setText("Save");
+                saveBtn.setStyle("-fx-background-color: #28B463; -fx-text-fill: white; -fx-font-weight: bold;");
+                saveBtn.setOnAction(e -> {
+                    saveRecipeForUser(id);
+                    markAsSaved(saveBtn);
+                });
             }
+            VBox.setMargin(saveBtn, new Insets(5, 0, 0, 0));
+            card.getChildren().add(saveBtn);
         }
-    });
 
-    card.getChildren().addAll(nameLabel, descLabel, categoryLabel, budgetLabel, timeLabel, difficultyLabel, ingredientsLabel);
+        int loveCount = getLoveCountForRecipe(id);
+        Button loveBtn = new Button();
+        loveBtn.setStyle("-fx-background-color: transparent; -fx-font-size: 13px; -fx-font-weight: bold;");
+        Label loveCountLabel = new Label(String.valueOf(loveCount));
+        loveCountLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #A04000; -fx-font-weight: bold;");
 
-        // Create Save/Saved button only if user is logged in
-    if (Session.loggedInUserId != -1) {
-        Button saveBtn = new Button();
-        saveBtn.setPrefWidth(100);
-        
-        if (isRecipeAlreadySaved(id, Session.loggedInUserId)) {
-            saveBtn.setText("Saved");
-            saveBtn.setDisable(true);
-            saveBtn.setStyle("-fx-background-color: #BFC9CA; -fx-text-fill: #2E4053; -fx-font-weight: bold;");
+        if (Session.loggedInUserId != -1) {
+            boolean alreadyLoved = isRecipeLovedByUser(id, Session.loggedInUserId);
+            loveBtn.setText(alreadyLoved ? "Loved" : "Love");
+            loveBtn.setOnAction(e -> toggleLoveForRecipe(id, Session.loggedInUserId, loveBtn, loveCountLabel));
         } else {
-            saveBtn.setText("Save");
-            saveBtn.setStyle("-fx-background-color: #28B463; -fx-text-fill: white; -fx-font-weight: bold;");
-            saveBtn.setOnAction(e -> {
-                saveRecipeForUser(id);
-                saveBtn.setText("Saved");
-                saveBtn.setDisable(true);
-                saveBtn.setStyle("-fx-background-color: #BFC9CA; -fx-text-fill: #2E4053; -fx-font-weight: bold;");
-            });
+            loveBtn.setText("Love");
+            loveBtn.setDisable(true);
+            loveBtn.setTooltip(new Tooltip("Login to love recipes"));
         }
 
-        VBox.setMargin(saveBtn, new Insets(5, 0, 0, 0));
-        card.getChildren().add(saveBtn);
+        HBox loveBox = new HBox(4, loveBtn, loveCountLabel);
+        loveBox.setAlignment(Pos.CENTER_LEFT);
+        card.getChildren().add(new HBox(10, loveBox));
+        return card;
     }
-    
-int loveCount = getLoveCountForRecipe(id);
 
-// ❤️ Love Button and Count
-Button loveBtn = new Button();
-loveBtn.setStyle("-fx-background-color: transparent; -fx-font-size: 16px;");
-Label loveCountLabel = new Label(String.valueOf(loveCount));
-loveCountLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #A04000; -fx-font-weight: bold;");
-
-// If user logged in, allow interaction
-if (Session.loggedInUserId != -1) {
-    boolean alreadyLoved = isRecipeLovedByUser(id, Session.loggedInUserId);
-    loveBtn.setText(alreadyLoved ? "❤️" : "♡");
-
-    loveBtn.setOnAction(e -> {
-        toggleLoveForRecipe(id, Session.loggedInUserId, loveBtn, loveCountLabel);
-    });
-} else {
-    // User not logged in — show static ♡ and disable
-    loveBtn.setText("♡");
-    loveBtn.setDisable(true);
-    loveBtn.setTooltip(new Tooltip("Login to love recipes"));
-}
-
-// Combine icon and count in an HBox
-HBox loveBox = new HBox(4);
-loveBox.getChildren().addAll(loveBtn, loveCountLabel);
-loveBox.setAlignment(Pos.CENTER_LEFT);
-
-// Add to card layout
-HBox actionRow = new HBox(10);
-actionRow.getChildren().addAll( loveBox);
-card.getChildren().add(actionRow);
-
-
-    
-    return card;
-}
+    private void markAsSaved(Button saveBtn) {
+        saveBtn.setText("Saved");
+        saveBtn.setDisable(true);
+        saveBtn.setStyle("-fx-background-color: #BFC9CA; -fx-text-fill: #2E4053; -fx-font-weight: bold;");
+    }
 
     private int getLoveCountForRecipe(int recipeId) {
         try {
@@ -241,9 +179,7 @@ card.getChildren().add(actionRow);
     @FXML
     private void handleLogin(ActionEvent event) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("Login.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
+            UIHelper.switchScene(event, "/recipe/book/login.fxml", "RecipeBook Login");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -252,13 +188,8 @@ card.getChildren().add(actionRow);
     @FXML
     private void handleLogout(ActionEvent event) {
         Session.logout();
-        // Refresh the page after logout to update view
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("recipescards.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("All Recipes");
-            stage.show();
+            UIHelper.switchScene(event, "/recipe/book/recipescards.fxml", "All Recipes");
         } catch (IOException e) {
             e.printStackTrace();
         }
