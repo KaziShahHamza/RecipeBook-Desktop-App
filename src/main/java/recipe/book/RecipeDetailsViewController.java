@@ -44,6 +44,7 @@ public class RecipeDetailsViewController {
         Image image = RecipeCardFactory.loadRecipeImage(recipe.getImageFile());
         if (image != null && !image.isError()) {
             recipeImageView.setImage(image);
+            RecipeCardFactory.applyCenterCrop(recipeImageView, image, 300.0, 240.0, 12.0);
             recipeImageView.setVisible(true);
             photoPlaceholderLabel.setVisible(false);
         } else {

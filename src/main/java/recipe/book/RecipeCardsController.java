@@ -123,24 +123,28 @@ public class RecipeCardsController {
 
         int loveCount = getLoveCountForRecipe(id);
         Button loveBtn = new Button();
-        loveBtn.setStyle("-fx-background-color: transparent; -fx-font-size: 13px; -fx-font-weight: bold;");
-        Label loveCountLabel = new Label(String.valueOf(loveCount));
-        loveCountLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #A04000; -fx-font-weight: bold;");
 
         if (Session.loggedInUserId != -1) {
             boolean alreadyLoved = isRecipeLovedByUser(id, Session.loggedInUserId);
-            loveBtn.setText(alreadyLoved ? "Loved" : "Love");
+            RecipeCardFactory.updateLoveButton(loveBtn, alreadyLoved, loveCount);
             UIHelper.applyButtonFeedback(loveBtn);
-            loveBtn.setOnAction(e -> toggleLoveForRecipe(id, Session.loggedInUserId, loveBtn, loveCountLabel));
+            loveBtn.setOnAction(e -> {
+                try {
+                    boolean nowLoved = recipeDAO.toggleLove(Session.loggedInUserId, id);
+                    RecipeCardFactory.updateLoveButton(loveBtn, nowLoved, getLoveCountForRecipe(id));
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            });
         } else {
-            loveBtn.setText("Love");
+            RecipeCardFactory.updateLoveButton(loveBtn, false, loveCount);
             loveBtn.setDisable(true);
             loveBtn.setTooltip(new Tooltip("Login to love recipes"));
         }
 
-        HBox loveBox = new HBox(4, loveBtn, loveCountLabel);
+        HBox loveBox = new HBox(loveBtn);
         loveBox.setAlignment(Pos.CENTER_LEFT);
-        card.getChildren().add(new HBox(10, loveBox));
+        card.getChildren().add(loveBox);
         return card;
     }
 

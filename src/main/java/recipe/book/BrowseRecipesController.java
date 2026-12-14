@@ -165,24 +165,20 @@ public class BrowseRecipesController {
         int count = getLoveCount(recipe.getId());
         boolean loved = isLoved(recipe.getId());
 
-        Button loveBtn = new Button(loved ? "Loved" : "Love");
-        loveBtn.getStyleClass().add("pill-badge-love");
+        Button loveBtn = new Button();
+        RecipeCardFactory.updateLoveButton(loveBtn, loved, count);
         UIHelper.applyButtonFeedback(loveBtn);
-
-        Label countLabel = new Label(String.valueOf(count));
-        countLabel.getStyleClass().add("recipe-card-meta");
 
         loveBtn.setOnAction(e -> {
             try {
                 boolean nowLoved = recipeDAO.toggleLove(Session.loggedInUserId, recipe.getId());
-                loveBtn.setText(nowLoved ? "Loved" : "Love");
-                countLabel.setText(String.valueOf(getLoveCount(recipe.getId())));
+                RecipeCardFactory.updateLoveButton(loveBtn, nowLoved, getLoveCount(recipe.getId()));
             } catch (SQLException ex) {
                 ex.printStackTrace();
             }
         });
 
-        HBox box = new HBox(6, loveBtn, countLabel);
+        HBox box = new HBox(loveBtn);
         box.setAlignment(Pos.CENTER_LEFT);
         return box;
     }

@@ -99,6 +99,7 @@ public class RecipeFormController {
             Image image = RecipeCardFactory.loadRecipeImage(savedImageFileName);
             if (image != null) {
                 recipeImageView.setImage(image);
+                RecipeCardFactory.applyCenterCrop(recipeImageView, image, 226.0, 160.0, 10.0);
             }
         }
     }
@@ -126,7 +127,9 @@ public class RecipeFormController {
 
             savedImageFileName = fileName;
             imagePathLabel.setText(selected.getName());
-            recipeImageView.setImage(new Image(dest.toURI().toString()));
+            Image preview = new Image(dest.toURI().toString(), 0, 0, true, true);
+            recipeImageView.setImage(preview);
+            RecipeCardFactory.applyCenterCrop(recipeImageView, preview, 226.0, 160.0, 10.0);
         } catch (IOException e) {
             e.printStackTrace();
             setStatus("Failed to load image file.", true);

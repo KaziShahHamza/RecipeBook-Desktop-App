@@ -18,7 +18,9 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.SVGPath;
 import javafx.util.Duration;
 import recipe.book.Recipe;
 import recipe.book.RecipeDetailsController;
@@ -32,6 +34,11 @@ public final class RecipeCardFactory {
     private static final double CARD_WIDTH = 250.0;
     private static final double PHOTO_WIDTH = 226.0;
     private static final double PHOTO_HEIGHT = 135.0;
+    private static final String HEART_SVG_PATH =
+            "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 "
+            + "2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09 "
+            + "C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5 "
+            + "c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
     private RecipeCardFactory() {
         // Utility class; prevent instantiation.
@@ -119,16 +126,7 @@ public final class RecipeCardFactory {
         Image image = loadRecipeImage(recipe.getImageFile());
         if (image != null && !image.isError()) {
             ImageView imageView = new ImageView(image);
-            imageView.setFitWidth(PHOTO_WIDTH);
-            imageView.setFitHeight(PHOTO_HEIGHT);
-            imageView.setPreserveRatio(true);
-            imageView.setSmooth(true);
-            applyCenterCrop(imageView, image, PHOTO_WIDTH, PHOTO_HEIGHT);
-
-            Rectangle clip = new Rectangle(PHOTO_WIDTH, PHOTO_HEIGHT);
-            clip.setArcWidth(20);
-            clip.setArcHeight(20);
-            imageView.setClip(clip);
+            applyCenterCrop(imageView, image, PHOTO_WIDTH, PHOTO_HEIGHT, 10.0);
             banner.getChildren().add(imageView);
         } else {
             Label placeholder = new Label(valueOrFallback(recipe.getCategory(), "Recipe"));
@@ -184,25 +182,75 @@ public final class RecipeCardFactory {
         return null;
     }
 
-    private static void applyCenterCrop(ImageView imageView, Image image, double targetW, double targetH) {
+    /**
+     * Configures an {@link ImageView} to fill {@code targetW x targetH} via
+     * center-cropping (no stretching) with rounded corners.
+     *
+     * @param imageView    the target image view
+     * @param image        the loaded image
+     * @param targetW      target container width
+     * @param targetH      target container height
+     * @param cornerRadius corner radius in pixels
+     */
+    public static void applyCenterCrop(
+            ImageView imageView, Image image, double targetW, double targetH, double cornerRadius) {
+        imageView.setFitWidth(targetW);
+        imageView.setFitHeight(targetH);
+        imageView.setPreserveRatio(true);
+        imageView.setSmooth(true);
+
         double imgW = image.getWidth();
         double imgH = image.getHeight();
-        if (imgW <= 0 || imgH <= 0) {
-            return;
-        }
-        double targetRatio = targetW / targetH;
-        double imgRatio = imgW / imgH;
+        if (imgW > 0 && imgH > 0) {
+            double targetRatio = targetW / targetH;
+            double imgRatio = imgW / imgH;
 
-        double cropW = imgW;
-        double cropH = imgH;
-        if (imgRatio > targetRatio) {
-            cropW = imgH * targetRatio;
-        } else {
-            cropH = imgW / targetRatio;
+            double cropW = imgW;
+            double cropH = imgH;
+            if (imgRatio > targetRatio) {
+                cropW = imgH * targetRatio;
+            } else {
+                cropH = imgW / targetRatio;
+            }
+            double x = (imgW - cropW) / 2.0;
+            double y = (imgH - cropH) / 2.0;
+            imageView.setViewport(new Rectangle2D(x, y, cropW, cropH));
         }
-        double x = (imgW - cropW) / 2.0;
-        double y = (imgH - cropH) / 2.0;
-        imageView.setViewport(new Rectangle2D(x, y, cropW, cropH));
+
+        if (cornerRadius > 0) {
+            Rectangle clip = new Rectangle(targetW, targetH);
+            clip.setArcWidth(cornerRadius * 2);
+            clip.setArcHeight(cornerRadius * 2);
+            imageView.setClip(clip);
+        }
+    }
+
+    /**
+     * Styles a button as a social-media style heart toggle with an SVG heart icon and count.
+     *
+     * @param button the button to update
+     * @param loved  true for active/clicked state, false for unloved clickable state
+     * @param count  total love count to display beside the heart
+     */
+    public static void updateLoveButton(Button button, boolean loved, int count) {
+        SVGPath heart = new SVGPath();
+        heart.setContent(HEART_SVG_PATH);
+        heart.setScaleX(0.62);
+        heart.setScaleY(0.62);
+        if (loved) {
+            heart.setFill(Color.WHITE);
+            heart.setStroke(Color.WHITE);
+        } else {
+            heart.setFill(Color.TRANSPARENT);
+            heart.setStroke(Color.web("#E11D48"));
+            heart.setStrokeWidth(2.0);
+        }
+
+        button.setGraphic(heart);
+        button.setGraphicTextGap(6);
+        button.setText(String.valueOf(count));
+        button.getStyleClass().removeAll("love-btn", "love-btn-active", "pill-badge-love");
+        button.getStyleClass().add(loved ? "love-btn-active" : "love-btn");
     }
 
     private static boolean isInsideButton(Object target) {
