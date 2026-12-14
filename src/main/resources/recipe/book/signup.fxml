@@ -1,38 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<StackPane prefHeight="700.0" prefWidth="1000.0" stylesheets="@app-theme.css"
-           xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="recipe.book.SignupController">
-    <padding>
-        <Insets top="32.0" right="32.0" bottom="32.0" left="32.0" />
-    </padding>
+<HBox prefHeight="700.0" prefWidth="1170.0" stylesheets="@app-theme.css"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="recipe.book.SignupController">
 
-    <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="420.0" spacing="16.0" styleClass="auth-card">
-        <VBox alignment="CENTER" spacing="4.0">
-            <Label styleClass="app-title" text="Create Account" />
-            <Label styleClass="subtitle-label" text="Join RecipeBook to save and share your favorite dishes" />
-        </VBox>
-
-        <VBox spacing="12.0" maxWidth="Infinity">
-            <TextField fx:id="usernameField" onAction="#handleSignup" prefHeight="40.0" promptText="Username" styleClass="input-field" />
-            <TextField fx:id="emailField" onAction="#handleSignup" prefHeight="40.0" promptText="Email" styleClass="input-field" />
-            <PasswordField fx:id="passwordField" onAction="#handleSignup" prefHeight="40.0" promptText="Password" styleClass="input-field" />
-        </VBox>
-
-        <Button fx:id="signupButton" defaultButton="true" maxWidth="Infinity" onAction="#handleSignup" prefHeight="40.0"
-                styleClass="primary-button" text="Sign Up" />
-
-        <Button maxWidth="Infinity" onAction="#handleBackToLogin" prefHeight="38.0"
-                styleClass="secondary-button" text="Back to Login" />
-
-        <Label fx:id="statusLabel" style="-fx-font-size: 13px; -fx-font-weight: bold;" wrapText="true" />
+    <!-- Left editorial hero panel -->
+    <VBox prefWidth="520.0" minWidth="460.0" spacing="20.0" alignment="CENTER_LEFT" styleClass="auth-hero-panel">
+        <Label text="JOIN RECIPEBOOK" styleClass="auth-hero-badge" />
+        <Label text="Build your personal kitchen archive." wrapText="true" styleClass="auth-hero-title" />
+        <Label text="Create an account to publish your own dishes with photos, bookmark community recipes, and love your favorites."
+               wrapText="true" styleClass="auth-hero-subtitle" />
     </VBox>
-</StackPane>
+
+    <!-- Right alabaster form panel -->
+    <StackPane HBox.hgrow="ALWAYS" styleClass="auth-form-panel">
+        <VBox alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="380.0" spacing="16.0">
+            <VBox spacing="4.0">
+                <Label styleClass="app-title" text="Create account" />
+                <Label styleClass="subtitle-label" text="Get started in seconds with your free account." />
+            </VBox>
+
+            <VBox spacing="12.0" maxWidth="Infinity">
+                <VBox spacing="5.0">
+                    <Label text="Username" styleClass="section-label" />
+                    <TextField fx:id="usernameField" onAction="#handleSignup" prefHeight="42.0"
+                               promptText="Lowercase letters or numbers" styleClass="input-field" />
+                </VBox>
+                <VBox spacing="5.0">
+                    <Label text="Email" styleClass="section-label" />
+                    <TextField fx:id="emailField" onAction="#handleSignup" prefHeight="42.0"
+                               promptText="you@example.com" styleClass="input-field" />
+                </VBox>
+                <VBox spacing="5.0">
+                    <Label text="Password" styleClass="section-label" />
+                    <PasswordField fx:id="passwordField" onAction="#handleSignup" prefHeight="42.0"
+                                   promptText="Min 8 chars, upper, lower, number &amp; symbol" styleClass="input-field" />
+                </VBox>
+            </VBox>
+
+            <Button fx:id="signupButton" defaultButton="true" maxWidth="Infinity" onAction="#handleSignup"
+                    prefHeight="42.0" styleClass="primary-button" text="Sign Up" />
+
+            <Button maxWidth="Infinity" onAction="#handleBackToLogin" prefHeight="40.0"
+                    styleClass="ghost-button" text="Back to Login" />
+
+            <Label fx:id="statusLabel" style="-fx-font-size: 13px; -fx-font-weight: bold;"
+                   textFill="#DC2626" wrapText="true" />
+        </VBox>
+    </StackPane>
+
+</HBox>

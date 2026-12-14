@@ -2,9 +2,13 @@ package recipe.book.util;
 
 import java.io.File;
 import java.net.URL;
+import java.util.List;
 import java.util.function.Consumer;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
+import javafx.animation.SequentialTransition;
 import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -20,9 +24,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.shape.SVGPath;
 import javafx.util.Duration;
 import recipe.book.Recipe;
 import recipe.book.RecipeDetailsController;
@@ -36,11 +38,6 @@ public final class RecipeCardFactory {
     private static final double CARD_WIDTH = 250.0;
     private static final double PHOTO_WIDTH = 226.0;
     private static final double PHOTO_HEIGHT = 135.0;
-    private static final String HEART_SVG_PATH =
-            "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 "
-            + "2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09 "
-            + "C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5 "
-            + "c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
     private RecipeCardFactory() {
         // Utility class; prevent instantiation.
@@ -91,9 +88,9 @@ public final class RecipeCardFactory {
         card.setMinHeight(prefHeight);
         card.getStyleClass().add("recipe-card");
         card.setCursor(Cursor.HAND);
-        attachHoverAnimation(card);
 
         StackPane photoBanner = buildPhotoBanner(recipe);
+        attachHoverAnimation(card, photoBanner);
 
         Label nameLabel = new Label(recipe.getName());
         nameLabel.setWrapText(true);
@@ -127,12 +124,18 @@ public final class RecipeCardFactory {
         banner.setPrefSize(PHOTO_WIDTH, PHOTO_HEIGHT);
         banner.setMinSize(PHOTO_WIDTH, PHOTO_HEIGHT);
         banner.setMaxSize(PHOTO_WIDTH, PHOTO_HEIGHT);
-        banner.setStyle("-fx-background-color: #F3E9DD; -fx-background-radius: 10;");
+        banner.setStyle("-fx-background-color: #EFECE6; -fx-background-radius: 10;");
+
+        // Clip the banner so inner image hover-zoom stays cleanly inside the rounded frame.
+        Rectangle bannerClip = new Rectangle(PHOTO_WIDTH, PHOTO_HEIGHT);
+        bannerClip.setArcWidth(20);
+        bannerClip.setArcHeight(20);
+        banner.setClip(bannerClip);
 
         Image image = loadRecipeImage(recipe.getImageFile());
         if (image != null && !image.isError()) {
             ImageView imageView = new ImageView(image);
-            applyCenterCrop(imageView, image, PHOTO_WIDTH, PHOTO_HEIGHT, 10.0);
+            applyCenterCrop(imageView, image, PHOTO_WIDTH, PHOTO_HEIGHT, 0.0);
             banner.getChildren().add(imageView);
         } else {
             Label placeholder = new Label(valueOrFallback(recipe.getCategory(), "Recipe"));
@@ -239,24 +242,44 @@ public final class RecipeCardFactory {
      * @param count  total love count to display beside the heart
      */
     public static void updateLoveButton(Button button, boolean loved, int count) {
-        SVGPath heart = new SVGPath();
-        heart.setContent(HEART_SVG_PATH);
-        heart.setScaleX(0.62);
-        heart.setScaleY(0.62);
-        if (loved) {
-            heart.setFill(Color.WHITE);
-            heart.setStroke(Color.WHITE);
-        } else {
-            heart.setFill(Color.TRANSPARENT);
-            heart.setStroke(Color.web("#E11D48"));
-            heart.setStrokeWidth(2.0);
-        }
-
-        button.setGraphic(heart);
+        button.setGraphic(IconFactory.heart(loved));
         button.setGraphicTextGap(6);
         button.setText(String.valueOf(count));
         button.getStyleClass().removeAll("love-btn", "love-btn-active", "pill-badge-love");
         button.getStyleClass().add(loved ? "love-btn-active" : "love-btn");
+    }
+
+    /**
+     * Plays a snappy pop-bounce animation on the heart button when toggled.
+     *
+     * @param button the heart button to animate
+     */
+    public static void animateHeartPop(Button button) {
+        ScaleTransition popUp = new ScaleTransition(Duration.millis(110), button);
+        popUp.setToX(1.22); popUp.setToY(1.22); popUp.setInterpolator(Interpolator.EASE_OUT);
+        ScaleTransition settle = new ScaleTransition(Duration.millis(130), button);
+        settle.setToX(1.0); settle.setToY(1.0); settle.setInterpolator(Interpolator.EASE_IN);
+        new SequentialTransition(popUp, settle).play();
+    }
+
+    /**
+     * Animates a list of recipe cards with a staggered fade-in and upward glide.
+     *
+     * @param cards the card nodes to animate
+     */
+    public static void animateCardsEntrance(List<Node> cards) {
+        for (int i = 0; i < cards.size(); i++) {
+            Node card = cards.get(i);
+            card.setOpacity(0.0);
+            card.setTranslateY(16.0);
+            FadeTransition fade = new FadeTransition(Duration.millis(240), card);
+            fade.setFromValue(0.0); fade.setToValue(1.0); fade.setInterpolator(Interpolator.EASE_OUT);
+            TranslateTransition slide = new TranslateTransition(Duration.millis(260), card);
+            slide.setFromY(16.0); slide.setToY(0.0); slide.setInterpolator(Interpolator.EASE_OUT);
+            ParallelTransition pt = new ParallelTransition(fade, slide);
+            pt.setDelay(Duration.millis(Math.min(i * 45.0, 360.0)));
+            pt.play();
+        }
     }
 
     private static boolean isInsideButton(Object target) {
@@ -273,19 +296,39 @@ public final class RecipeCardFactory {
         return false;
     }
 
-    private static void attachHoverAnimation(VBox card) {
-        card.setOnMouseEntered(e -> animateCard(card, 1.02, -4.0));
-        card.setOnMouseExited(e -> animateCard(card, 1.0, 0.0));
+    private static void attachHoverAnimation(VBox card, StackPane photoBanner) {
+        Node photoNode = photoBanner.getChildren().stream()
+                .filter(n -> n instanceof ImageView)
+                .findFirst()
+                .orElse(null);
+
+        card.setOnMouseEntered(e -> {
+            animateCard(card, 1.015, -4.0);
+            if (photoNode != null) {
+                animatePhotoZoom(photoNode, 1.07);
+            }
+        });
+        card.setOnMouseExited(e -> {
+            animateCard(card, 1.0, 0.0);
+            if (photoNode != null) {
+                animatePhotoZoom(photoNode, 1.0);
+            }
+        });
+    }
+
+    private static void animatePhotoZoom(Node photoNode, double scale) {
+        ScaleTransition zoom = new ScaleTransition(Duration.millis(220), photoNode);
+        zoom.setToX(scale);
+        zoom.setToY(scale);
+        zoom.setInterpolator(Interpolator.EASE_OUT);
+        zoom.play();
     }
 
     private static void animateCard(VBox card, double scale, double translateY) {
         ScaleTransition st = new ScaleTransition(Duration.millis(150), card);
-        st.setToX(scale);
-        st.setToY(scale);
-
+        st.setToX(scale); st.setToY(scale);
         TranslateTransition tt = new TranslateTransition(Duration.millis(150), card);
         tt.setToY(translateY);
-
         new ParallelTransition(st, tt).play();
     }
 

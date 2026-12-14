@@ -110,6 +110,7 @@ public class BrowseRecipesController {
         for (Recipe recipe : recipes) {
             cardContainer.getChildren().add(buildBrowseCard(recipe));
         }
+        RecipeCardFactory.animateCardsEntrance(cardContainer.getChildren());
     }
 
     private VBox buildBrowseCard(Recipe recipe) {
@@ -177,6 +178,7 @@ public class BrowseRecipesController {
                 try {
                     boolean nowLoved = recipeDAO.toggleLove(Session.loggedInUserId, recipe.getId());
                     RecipeCardFactory.updateLoveButton(loveBtn, nowLoved, getLoveCount(recipe.getId()));
+                    RecipeCardFactory.animateHeartPop(loveBtn);
                 } catch (SQLException ex) {
                     ex.printStackTrace();
                 }

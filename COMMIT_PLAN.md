@@ -46,6 +46,13 @@ Goal: Upgrade to a 1100x700 Refined Warm Culinary design with a persistent espre
 Goal: Finalize `README.md` with Maven instructions, DB setup, screenshots, and updated folder structure.
 - `docs: update README.md with Maven run steps, DB setup, and structure`
 
+## PR 7: `feat/modern-editorial-ui` -> `main`
+Goal: Modernize the UI with an Editorial Culinary Light palette, bundled Playfair Display & Plus Jakarta Sans fonts, SVG icons, staggered card animations, photo hover-zoom, heart pop-bounce, light-rail sidebar, and split-screen Login/Sign Up views.
+- `docs: update COMMIT_PLAN.md with PR 7 modern editorial UI roadmap`
+- `feat(ui): bundle Playfair Display & Plus Jakarta Sans fonts and upgrade app-theme.css to Editorial Culinary Light`
+- `feat(ui): add SVG icon utility, staggered card entrance, image hover-zoom, and heart pop-bounce`
+- `feat(ui): upgrade sidebar to light-rail with SVG icons and redesign Login/Sign Up as split-screen editorial views`
+
 ## Tags and Releases
 - **`v1.0.0` (Legacy Baseline)**: Tagged on pre-refactor commit `1b1fc75` (original NetBeans/Ant version).
 - **`v2.0.0-beta.1` (Pre-release after PR 2)**: Externalized DB config (`DBUtil`), DAO layer (`UserDAO`, `RecipeDAO`), `schema.sql`, `seed.sql`, and automatic demo data seeding.

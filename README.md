@@ -1,10 +1,13 @@
 # RecipeBook - JavaFX Desktop App
 
-A personal and social recipe management desktop application built with **JavaFX 17**, **Maven**, and **MySQL**. Users can sign up, log in, create and manage their own recipes with photos, browse all community dishes with live search and filters, bookmark favorites, and love recipes.
+A modern personal and social recipe management desktop application built with **JavaFX 17**, **Maven**, and **MySQL**. Designed with an **Editorial Culinary Light** aesthetic using bundled **Playfair Display** and **Plus Jakarta Sans** typography, crisp vector SVG icons, and smooth micro-interactions.
 
 ---
 
 ## Screenshots
+
+### Login (Split-Screen Editorial)
+![Login](docs/screenshots/login.png)
 
 ### Browse All Recipes
 ![Browse All Recipes](docs/screenshots/browse.png)
@@ -21,19 +24,16 @@ A personal and social recipe management desktop application built with **JavaFX 
 ### Saved Recipes
 ![Saved Recipes](docs/screenshots/saved.png)
 
-### Login
-![Login](docs/screenshots/login.png)
-
 ---
 
 ## Features
 
-- **Authentication & Guest Mode**: Sign up and log in with hashed password storage, Enter-key submission, and asynchronous loading feedback. Guests can browse all recipes and view details in the same unified sidebar shell.
-- **Persistent Sidebar Shell**: Refined Warm Culinary theme (`1170x700`) with an espresso navigation sidebar and smooth fade transitions across views.
-- **Visual Photo Recipe Cards**: Center-cropped recipe thumbnails with cooking-time overlay pills, category/difficulty/budget badges, and social-media style heart love toggles.
+- **Editorial Culinary Light UI**: Alabaster canvas, warm charcoal ink, rich sage green and burnt sienna accents, slim modern scrollbars, and bundled Google Fonts (`Playfair Display` + `Plus Jakarta Sans`).
+- **Split-Screen Auth & Unified Guest Mode**: Modern split-screen Login and Sign Up with hashed password storage, Enter-key submission, and asynchronous loading spinners. Guests can explore all recipes in the exact same sidebar shell.
+- **Light-Rail Sidebar & Vector Icons**: Persistent navigation rail with crisp SVG icons (`IconFactory`) and smooth fade transitions between views.
+- **Dynamic Photo Recipe Cards**: Center-cropped recipe thumbnails with subtle hover-zoom, staggered fade/slide-up entrance animations, cooking-time pills, category/difficulty/budget badges, and pop-bounce SVG heart love toggles.
 - **Full Recipe CRUD**: Dedicated Add / Edit Recipe form with validation, photo preview/upload, and one-click deletion.
 - **Live Search & Multi-Filter**: Filter by name, category (`Breakfast`, `Lunch`, `Dinner`), difficulty (`Easy`, `Medium`, `Hard`), budget, and cooking time range.
-- **Saved Recipes**: Bookmark dishes and manage your saved collection in a dedicated tab.
 - **Automatic Demo Seeding**: Creates the `recipe_book` schema and populates sample recipes on first startup.
 
 ---
@@ -85,14 +85,15 @@ RecipeBook-Desktop-App/
 │   └── screenshots/             # Application screenshots
 └── src/main/
     ├── java/recipe/book/
-    │   ├── RecipeBook.java      # Application entry point
+    │   ├── RecipeBook.java      # Application entry point & font loader
     │   ├── config/              # DBUtil and externalized db.properties loading
     │   ├── dao/                 # UserDAO, RecipeDAO, and DatabaseSeeder
-    │   ├── util/                # UIHelper and RecipeCardFactory
+    │   ├── util/                # UIHelper, RecipeCardFactory, and IconFactory
     │   └── *.java               # JavaFX controllers, Recipe model, Session, Validator, HashUtil
     └── resources/
         ├── db.properties        # Database connection configuration
         ├── db/                  # schema.sql and seed.sql
+        ├── fonts/               # Bundled Playfair Display & Plus Jakarta Sans TTFs
         ├── images/              # Recipe photos
         └── recipe/book/         # FXML views and app-theme.css
 ```

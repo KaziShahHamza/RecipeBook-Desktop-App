@@ -13,6 +13,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
+import recipe.book.util.IconFactory;
 import recipe.book.util.UIHelper;
 
 /**
@@ -37,6 +38,7 @@ public class MainShellController {
         if (Session.isLoggedIn()) {
             userLabel.setText(Session.loggedInUsername);
             authActionBtn.setText("Sign Out");
+            authActionBtn.setGraphic(IconFactory.logOut("#44403C", 15));
             showMyRecipes();
         } else {
             navMyRecipesBtn.setVisible(false);
@@ -44,6 +46,7 @@ public class MainShellController {
             navSavedBtn.setVisible(false);
             userLabel.setText("Guest Mode");
             authActionBtn.setText("Sign In");
+            authActionBtn.setGraphic(IconFactory.logIn("#44403C", 15));
             showBrowse();
         }
     }
@@ -197,8 +200,24 @@ public class MainShellController {
 
     private void setActiveNav(Button activeButton) {
         for (Button btn : List.of(navMyRecipesBtn, navAddRecipeBtn, navBrowseBtn, navSavedBtn)) {
+            boolean isActive = btn == activeButton;
             btn.getStyleClass().removeAll("sidebar-nav-btn", "sidebar-nav-btn-active");
-            btn.getStyleClass().add(btn == activeButton ? "sidebar-nav-btn-active" : "sidebar-nav-btn");
+            btn.getStyleClass().add(isActive ? "sidebar-nav-btn-active" : "sidebar-nav-btn");
+            String iconColor = isActive ? "#FFFFFF" : "#44403C";
+            btn.setGraphic(resolveNavIcon(btn, iconColor));
         }
+    }
+
+    private Node resolveNavIcon(Button btn, String color) {
+        if (btn == navMyRecipesBtn) {
+            return IconFactory.book(color, 16);
+        }
+        if (btn == navAddRecipeBtn) {
+            return IconFactory.plusCircle(color, 16);
+        }
+        if (btn == navBrowseBtn) {
+            return IconFactory.compass(color, 16);
+        }
+        return IconFactory.bookmark(color, 16);
     }
 }
