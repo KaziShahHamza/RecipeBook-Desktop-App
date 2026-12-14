@@ -11,10 +11,11 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.scene.Node;
 
-import java.sql.*;
-import java.util.List;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 import javafx.geometry.Insets;
+import recipe.book.dao.RecipeDAO;
 
 public class SavedRecipes2Controller {
 
@@ -25,6 +26,8 @@ public class SavedRecipes2Controller {
     @FXML
     private Label statusLabel;
 
+    private final RecipeDAO recipeDAO = new RecipeDAO();
+
     public void initialize() {
         loadSavedRecipeCards();
     }
@@ -32,32 +35,8 @@ public class SavedRecipes2Controller {
     private void loadSavedRecipeCards() {
         List<Recipe> savedRecipes = new ArrayList<>();
 
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password")) {
-            String sql = """
-                SELECT r.* FROM recipes r
-                JOIN saved_recipes s ON r.id = s.recipe_id
-                WHERE s.user_id = ?
-            """;
-
-            PreparedStatement stmt = conn.prepareStatement(sql);
-            stmt.setInt(1, Session.loggedInUserId);
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                Recipe recipe = new Recipe(
-                    rs.getInt("id"),
-                    rs.getString("name"),
-                    rs.getString("ingredients"),
-                    rs.getString("description"),
-                    rs.getString("category"),
-                    rs.getString("budget"),
-                    rs.getInt("cooking_time"),
-                    rs.getString("difficulty"),
-                    rs.getString("image_file")
-                );
-                savedRecipes.add(recipe);
-            }
-
+        try {
+            savedRecipes = recipeDAO.findSavedByUserId(Session.loggedInUserId);
         } catch (SQLException e) {
             e.printStackTrace();
             statusLabel.setText("Failed to load saved recipes.");
@@ -149,12 +128,8 @@ public class SavedRecipes2Controller {
     }
 
     private void unsaveRecipe(int recipeId) {
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/recipedb", "root", "password")) {
-            String sql = "DELETE FROM saved_recipes WHERE user_id = ? AND recipe_id = ?";
-            PreparedStatement stmt = conn.prepareStatement(sql);
-            stmt.setInt(1, Session.loggedInUserId);
-            stmt.setInt(2, recipeId);
-            stmt.executeUpdate();
+        try {
+            recipeDAO.unsaveRecipe(Session.loggedInUserId, recipeId);
             statusLabel.setText("Recipe unsaved.");
         } catch (SQLException e) {
             e.printStackTrace();

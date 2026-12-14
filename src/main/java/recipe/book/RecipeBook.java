@@ -9,18 +9,20 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import recipe.book.dao.DatabaseSeeder;
 
 /**
- *
- * @author LAPTOPBD
+ * Entry point for the RecipeBook JavaFX desktop application.
  */
 public class RecipeBook extends Application {
-    
+
     @Override
     public void start(Stage stage) throws Exception {
+        // Ensure database schema and demo data exist before loading the UI.
+        DatabaseSeeder.initialize();
+
         Parent root = FXMLLoader.load(getClass().getResource("login.fxml"));
         Scene scene = new Scene(root);
-//        scene.getStylesheets().add(getClass().getResource("login.css").toExternalForm());
         stage.setTitle("RecipeBook Login");
         stage.setScene(scene);
         stage.show();

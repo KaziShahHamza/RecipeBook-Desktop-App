@@ -20,13 +20,12 @@ import javafx.scene.Scene;
 import javafx.scene.Parent;
 import javafx.scene.Node;
 import javafx.fxml.FXMLLoader;
-import java.sql.*;
-import static java.time.Clock.system;
-import javafx.scene.control.TextField;
+import java.sql.SQLException;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.scene.control.CheckBox;
-
+import javafx.scene.control.TextField;
+import recipe.book.dao.RecipeDAO;
 
 public class ViewRecipesController {
     @FXML private TableView<Recipe> recipeTable;
@@ -39,6 +38,7 @@ public class ViewRecipesController {
     @FXML private CheckBox diffEasy, diffMedium, diffHard;
     @FXML private TextField minTimeField, maxTimeField;
 
+    private final RecipeDAO recipeDAO = new RecipeDAO();
     private ObservableList<Recipe> recipeList = FXCollections.observableArrayList();
     private FilteredList<Recipe> filteredData;
 
@@ -54,29 +54,12 @@ public class ViewRecipesController {
 
         loadRecipes();
         setupSearchFilter();
-        
     }
 
     private void loadRecipes() {
         recipeList.clear();
-        try (Connection conn = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/recipedb", "root", "password");
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT * FROM recipes")) {
-
-            while (rs.next()) {
-                recipeList.add(new Recipe(
-                    rs.getInt("id"),
-                    rs.getString("name"),
-                    rs.getString("ingredients"),
-                    rs.getString("description"),
-                    rs.getString("category"),
-                    rs.getString("budget"),
-                    rs.getInt("cooking_time"),
-                    rs.getString("difficulty"),
-                    rs.getString("image_file")
-                ));
-            }
+        try {
+            recipeList.addAll(recipeDAO.findAll());
             filteredData = new FilteredList<>(recipeList, b -> true);
             SortedList<Recipe> sorted = new SortedList<>(filteredData);
             sorted.comparatorProperty().bind(recipeTable.comparatorProperty());
