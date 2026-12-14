@@ -28,10 +28,10 @@ import javafx.util.Duration;
  */
 public final class UIHelper {
 
-    public static final double WINDOW_WIDTH = 1000.0;
+    public static final double WINDOW_WIDTH = 1100.0;
     public static final double WINDOW_HEIGHT = 700.0;
-    private static final double MIN_WINDOW_WIDTH = 900.0;
-    private static final double MIN_WINDOW_HEIGHT = 620.0;
+    private static final double MIN_WINDOW_WIDTH = 960.0;
+    private static final double MIN_WINDOW_HEIGHT = 640.0;
     private static final String THEME_CSS = "/recipe/book/app-theme.css";
 
     private static final double SCENE_FADE_MS = 220.0;
@@ -149,7 +149,7 @@ public final class UIHelper {
         Stage stage = (Stage) sourceNode.getScene().getWindow();
 
         Label toastLabel = new Label(message);
-        String bgColor = isError ? "#C0392B" : "#2E4053";
+        String bgColor = isError ? "#C0392B" : "#2C1810";
         toastLabel.setStyle(
                 "-fx-background-color: " + bgColor + ";"
                 + "-fx-text-fill: white;"
@@ -231,21 +231,21 @@ public final class UIHelper {
      */
     public static VBox createEmptyState(String title, String subtitle) {
         Label titleLabel = new Label(title);
-        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #A04000;");
+        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2C1810;");
 
         Label subtitleLabel = new Label(subtitle);
         subtitleLabel.setWrapText(true);
-        subtitleLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6E4B3A;");
+        subtitleLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #6E5B4F;");
 
         VBox box = new VBox(6, titleLabel, subtitleLabel);
         box.setAlignment(Pos.CENTER);
-        box.setPadding(new Insets(24, 32, 24, 32));
+        box.setPadding(new Insets(28, 36, 28, 36));
         box.setStyle(
-                "-fx-background-color: #FFF9F0;"
-                + "-fx-border-color: #E59866;"
+                "-fx-background-color: #FFFFFF;"
+                + "-fx-border-color: #DFD3C6;"
                 + "-fx-border-style: dashed;"
-                + "-fx-border-radius: 10;"
-                + "-fx-background-radius: 10;"
+                + "-fx-border-radius: 12;"
+                + "-fx-background-radius: 12;"
         );
         return box;
     }
