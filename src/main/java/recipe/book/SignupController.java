@@ -1,113 +1,121 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package recipe.book;
 
-/**
- *
- * @author LAPTOPBD
- */
-
-import java.io.IOException;
-import java.sql.SQLException;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 import recipe.book.dao.UserDAO;
+import recipe.book.util.UIHelper;
 
+/**
+ * Controller for the Sign Up view with asynchronous registration and loading feedback.
+ */
 public class SignupController {
 
     @FXML private TextField usernameField;
     @FXML private TextField emailField;
     @FXML private PasswordField passwordField;
     @FXML private Label statusLabel;
+    @FXML private Button signupButton;
 
     private final UserDAO userDAO = new UserDAO();
 
     @FXML
     private void handleSignup(ActionEvent event) {
-        String username = usernameField.getText();
-        String email = emailField.getText();
+        String username = usernameField.getText().trim();
+        String email = emailField.getText().trim();
         String password = passwordField.getText();
 
         if (username.isEmpty() || email.isEmpty() || password.isEmpty()) {
             statusLabel.setText("All fields are required.");
             return;
         }
-
         if (!Validator.isEmailValid(email)) {
             statusLabel.setText("Invalid email format.");
             return;
         }
-
         if (!Validator.isUsernameValid(username)) {
             statusLabel.setText("Username must be lowercase letters or numbers only.");
             return;
         }
-
         if (!Validator.isPasswordValid(password)) {
             statusLabel.setText("Password must be min 8 characters, contain uppercase, lowercase, number, and symbol.");
             return;
         }
 
-        if (isUsernameOrEmailTaken(username, email)) {
-            statusLabel.setText("Username or Email already exists.");
-            return;
-        }
+        statusLabel.setText("");
+        setLoading(true);
 
-        String hashedPassword = HashUtil.hashPassword(password);
+        Task<Integer> signupTask = new Task<>() {
+            @Override
+            protected Integer call() throws Exception {
+                if (userDAO.existsByUsernameOrEmail(username, email)) {
+                    return -1;
+                }
+                String hashedPassword = HashUtil.hashPassword(password);
+                return userDAO.createUser(username, email, hashedPassword);
+            }
+        };
 
-        try {
-            int userId = userDAO.createUser(username, email, hashedPassword);
-            Session.loggedInUserId = userId;
-            Session.loggedInUsername = username;
+        signupTask.setOnSucceeded(e -> {
+            int userId = signupTask.getValue();
+            if (userId < 0) {
+                setLoading(false);
+                statusLabel.setText("Username or Email already exists.");
+                return;
+            }
+            try {
+                Session.loggedInUserId = userId;
+                Session.loggedInUsername = username;
+                MainShellController shell = UIHelper.switchScene(
+                        signupButton, "/recipe/book/MainShell.fxml", "RecipeBook - " + username);
+                shell.initUser(username);
+            } catch (Exception ex) {
+                setLoading(false);
+                statusLabel.setText("Failed to open workspace.");
+                ex.printStackTrace();
+            }
+        });
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("dashboard2.fxml"));
-            Parent dashboardRoot = loader.load();
+        signupTask.setOnFailed(e -> {
+            setLoading(false);
+            statusLabel.setText("Signup failed. Please try again.");
+            signupTask.getException().printStackTrace();
+        });
 
-            Dashboard2Controller controller = loader.getController();
-            controller.setUser(userId, username);
+        Thread thread = new Thread(signupTask, "auth-signup-thread");
+        thread.setDaemon(true);
+        thread.start();
+    }
 
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(dashboardRoot));
-            stage.setTitle("Dashboard");
-            stage.show();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            statusLabel.setText("Signup failed. Username may already exist.");
-        } catch (IOException e) {
-            e.printStackTrace();
-            statusLabel.setText("Failed to load dashboard.");
+    private void setLoading(boolean loading) {
+        signupButton.setDisable(loading);
+        usernameField.setDisable(loading);
+        emailField.setDisable(loading);
+        passwordField.setDisable(loading);
+        if (loading) {
+            ProgressIndicator spinner = new ProgressIndicator();
+            spinner.setPrefSize(16, 16);
+            spinner.setMaxSize(16, 16);
+            signupButton.setGraphic(spinner);
+            signupButton.setGraphicTextGap(8);
+            signupButton.setText("Creating account...");
+        } else {
+            signupButton.setGraphic(null);
+            signupButton.setText("Sign Up");
         }
     }
 
     @FXML
     private void handleBackToLogin(ActionEvent event) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("login.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("Login");
-            stage.show();
+            UIHelper.switchScene(event, "/recipe/book/login.fxml", "RecipeBook Login");
         } catch (Exception e) {
             e.printStackTrace();
-        }
-    }
-
-    public boolean isUsernameOrEmailTaken(String username, String email) {
-        try {
-            return userDAO.existsByUsernameOrEmail(username, email);
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return true; // fail safe: assume taken if error
         }
     }
 }

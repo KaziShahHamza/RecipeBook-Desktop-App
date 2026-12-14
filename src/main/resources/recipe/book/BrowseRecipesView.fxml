@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="recipe.book.BrowseRecipesController"
+      spacing="14.0">
+
+    <VBox spacing="2.0" styleClass="content-header">
+        <Label text="Browse All Recipes" styleClass="page-title" />
+        <Label text="Search and filter recipes by category, difficulty, budget, and cooking time."
+               styleClass="subtitle-label" />
+    </VBox>
+
+    <VBox spacing="10.0" styleClass="filter-box">
+        <HBox spacing="10.0" alignment="CENTER_LEFT">
+            <TextField fx:id="searchField" onAction="#handleApplyFilters" promptText="Search recipes by name..."
+                       HBox.hgrow="ALWAYS" styleClass="search-field" />
+            <TextField fx:id="minTimeField" onAction="#handleApplyFilters" promptText="Min min" prefWidth="80.0" styleClass="input-field" />
+            <TextField fx:id="maxTimeField" onAction="#handleApplyFilters" promptText="Max min" prefWidth="80.0" styleClass="input-field" />
+            <Button text="Apply" defaultButton="true" onAction="#handleApplyFilters" styleClass="primary-button" />
+            <Button text="Reset" onAction="#handleResetFilters" styleClass="ghost-button" />
+        </HBox>
+
+        <FlowPane hgap="22.0" vgap="10.0">
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Category:" styleClass="section-label" minWidth="-Infinity" />
+                <CheckBox fx:id="catBreakfast" text="Breakfast" minWidth="-Infinity" />
+                <CheckBox fx:id="catLunch" text="Lunch" minWidth="-Infinity" />
+                <CheckBox fx:id="catDinner" text="Dinner" minWidth="-Infinity" />
+            </HBox>
+
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Difficulty:" styleClass="section-label" minWidth="-Infinity" />
+                <CheckBox fx:id="diffEasy" text="Easy" minWidth="-Infinity" />
+                <CheckBox fx:id="diffMedium" text="Medium" minWidth="-Infinity" />
+                <CheckBox fx:id="diffHard" text="Hard" minWidth="-Infinity" />
+            </HBox>
+
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Budget:" styleClass="section-label" minWidth="-Infinity" />
+                <CheckBox fx:id="budget100" text="100" minWidth="-Infinity" />
+                <CheckBox fx:id="budget250" text="250" minWidth="-Infinity" />
+                <CheckBox fx:id="budget500" text="500" minWidth="-Infinity" />
+            </HBox>
+        </FlowPane>
+    </VBox>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="card-scroll">
+        <content>
+            <FlowPane fx:id="cardContainer" hgap="18.0" vgap="18.0">
+                <padding>
+                    <Insets top="4.0" right="4.0" bottom="16.0" left="4.0" />
+                </padding>
+            </FlowPane>
+        </content>
+    </ScrollPane>
+
+</VBox>

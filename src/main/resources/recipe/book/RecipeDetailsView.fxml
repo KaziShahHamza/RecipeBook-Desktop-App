@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="recipe.book.RecipeDetailsViewController"
+      spacing="16.0">
+
+    <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="content-header">
+        <Button text="Back" onAction="#handleBack" styleClass="ghost-button" />
+        <Label text="Recipe Details" styleClass="page-title" />
+    </HBox>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="card-scroll">
+        <content>
+            <HBox spacing="24.0" alignment="TOP_LEFT" styleClass="panel-card">
+                <padding>
+                    <Insets top="24.0" right="24.0" bottom="24.0" left="24.0" />
+                </padding>
+
+                <VBox spacing="14.0" HBox.hgrow="ALWAYS">
+                    <Label fx:id="nameLabel" styleClass="app-title" wrapText="true" />
+                    <FlowPane fx:id="badgesPane" hgap="8.0" vgap="8.0" />
+
+                    <VBox spacing="6.0">
+                        <Label text="Ingredients" styleClass="section-title" />
+                        <Label fx:id="ingredientsLabel" wrapText="true"
+                               style="-fx-font-size: 14px; -fx-text-fill: #2C1810;" />
+                    </VBox>
+
+                    <VBox spacing="6.0">
+                        <Label text="Instructions &amp; Description" styleClass="section-title" />
+                        <Label fx:id="descriptionLabel" wrapText="true"
+                               style="-fx-font-size: 14px; -fx-text-fill: #2C1810;" />
+                    </VBox>
+                </VBox>
+
+                <StackPane fx:id="photoFrame" prefWidth="300.0" minWidth="300.0" maxWidth="300.0"
+                           prefHeight="240.0" maxHeight="240.0"
+                           style="-fx-background-color: #F3E9DD; -fx-background-radius: 12; -fx-border-color: #E8DFD5; -fx-border-radius: 12;">
+                    <ImageView fx:id="recipeImageView" fitWidth="296.0" fitHeight="236.0" preserveRatio="true" />
+                    <Label fx:id="photoPlaceholderLabel" text="No photo available"
+                           style="-fx-font-size: 13px; -fx-text-fill: #8C7362;" visible="false" />
+                </StackPane>
+            </HBox>
+        </content>
+    </ScrollPane>
+
+</VBox>
