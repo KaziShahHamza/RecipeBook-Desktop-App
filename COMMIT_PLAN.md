@@ -23,10 +23,16 @@ Goal: Remove duplicate controllers/FXMLs, extract shared helpers, and enforce th
 - `refactor: split oversized files to stay under 350 lines and add comments`
 
 ## PR 4: `feat/ui-ux-polish` -> `main`
-Goal: Add smooth transitions, hover/press micro-interactions, toast notifications, and live search/empty states.
+Goal: Add smooth transitions, hover/press micro-interactions, toast notifications, live search/empty states, and a unified, consistent layout across all views.
 - `docs: update COMMIT_PLAN.md with UI/UX polish PR`
+- `chore(config): update default db.properties credentials`
 - `feat(ui): add scene fade transitions, toast notifications, and card animations`
 - `feat(ui): add live search filtering and empty-state feedback`
+- `docs: update COMMIT_PLAN.md with full UI consistency overhaul`
+- `feat(ui): enforce uniform window size and add shared app-theme.css`
+- `feat(ui): redesign login and signup views with centered auth cards`
+- `feat(ui): fix layout, padding, and text clipping in gallery, saved, and details views`
+- `feat(ui): polish dashboard layout and form spacing`
 
 ## PR 5: `docs/readme-update` -> `main`
 Goal: Finalize `README.md` with Maven instructions, DB setup, screenshots, and updated folder structure.
