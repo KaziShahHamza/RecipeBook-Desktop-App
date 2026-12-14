@@ -25,3 +25,8 @@ Goal: Remove duplicate controllers/FXMLs, extract shared helpers, and enforce th
 ## PR 4: `docs/readme-update` -> `main`
 Goal: Finalize `README.md` with Maven instructions, DB setup, screenshots, and updated folder structure.
 - `docs: update README.md with Maven run steps, DB setup, and structure`
+
+## Tags and Releases
+- **`v1.0.0` (Legacy Baseline)**: Tagged on pre-refactor commit `1b1fc75` (original NetBeans/Ant version).
+- **`v2.0.0-beta.1` (Pre-release after PR 2)**: Externalized DB config (`DBUtil`), DAO layer (`UserDAO`, `RecipeDAO`), `schema.sql`, `seed.sql`, and automatic demo data seeding.
+- **`v2.0.0` (Final Release after PR 3 & PR 4)**: Consolidated controllers/views, <350-line file limit, Javadoc/comments, Maven `mvn javafx:run` support, updated `README.md`, and screenshots.
