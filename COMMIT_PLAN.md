@@ -22,11 +22,17 @@ Goal: Remove duplicate controllers/FXMLs, extract shared helpers, and enforce th
 - `refactor(controller): consolidate duplicate recipe details and dashboard controllers`
 - `refactor: split oversized files to stay under 350 lines and add comments`
 
-## PR 4: `docs/readme-update` -> `main`
+## PR 4: `feat/ui-ux-polish` -> `main`
+Goal: Add smooth transitions, hover/press micro-interactions, toast notifications, and live search/empty states.
+- `docs: update COMMIT_PLAN.md with UI/UX polish PR`
+- `feat(ui): add scene fade transitions, toast notifications, and card animations`
+- `feat(ui): add live search filtering and empty-state feedback`
+
+## PR 5: `docs/readme-update` -> `main`
 Goal: Finalize `README.md` with Maven instructions, DB setup, screenshots, and updated folder structure.
 - `docs: update README.md with Maven run steps, DB setup, and structure`
 
 ## Tags and Releases
 - **`v1.0.0` (Legacy Baseline)**: Tagged on pre-refactor commit `1b1fc75` (original NetBeans/Ant version).
 - **`v2.0.0-beta.1` (Pre-release after PR 2)**: Externalized DB config (`DBUtil`), DAO layer (`UserDAO`, `RecipeDAO`), `schema.sql`, `seed.sql`, and automatic demo data seeding.
-- **`v2.0.0` (Final Release after PR 3 & PR 4)**: Consolidated controllers/views, <350-line file limit, Javadoc/comments, Maven `mvn javafx:run` support, updated `README.md`, and screenshots.
+- **`v2.0.0` (Final Release after PR 3, PR 4 & PR 5)**: Consolidated controllers/views, <350-line file limit, Javadoc/comments, Maven `mvn javafx:run` support, UI/UX polish, updated `README.md`, and screenshots.
