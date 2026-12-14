@@ -25,6 +25,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.*;
 import recipe.book.dao.RecipeDAO;
+import recipe.book.util.RecipeCardFactory;
 import recipe.book.util.UIHelper;
 
 /**
@@ -233,69 +234,22 @@ public class Dashboard2Controller  {
 
     
     
+    /**
+     * Builds a dashboard recipe card with Edit and Delete actions for the current user's recipe.
+     */
     private VBox createRecipeCard(Recipe recipe) {
-        VBox card = new VBox(6);
-        card.setPadding(new Insets(20));
-        card.setPrefSize(200, 250);
-        card.setStyle("""
-            -fx-background-color: #ffffff;
-            -fx-border-color: #D35400;
-            -fx-border-radius: 10;
-            -fx-background-radius: 10;
-            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 4, 0, 2, 2);
-        """);
-        
-        Label nameLabel = new Label(recipe.getName());
-        nameLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #A04000;");
-
-        Label descLabel = new Label(shorten(recipe.getDescription(), 80));
-        descLabel.setWrapText(true);
-        descLabel.setStyle("-fx-text-fill: #4E342E;");
-
-        Label ingredientsLabel = new Label("Ingredients: " + recipe.getIngredients());
-        ingredientsLabel.setStyle("-fx-text-fill: #4E342E;");
-
-        Label categoryLabel = new Label("Category: " + recipe.getCategory());
-        Label budgetLabel = new Label("Budget: " + recipe.getBudget());
-        Label timeLabel = new Label("Time: " + recipe.getCookingTime() + " min");
-        Label difficultyLabel = new Label("Difficulty: " + recipe.getDifficulty());
-
-        for (Label label : List.of(categoryLabel, budgetLabel, timeLabel, difficultyLabel)) {
-            label.setStyle("-fx-font-size: 12px; -fx-text-fill: #4E342E;");
-        }
+        VBox card = RecipeCardFactory.createBaseCard(recipe, "dashboard2", 20, 250);
 
         Button editBtn = new Button("Edit");
         editBtn.setStyle("-fx-background-color: #F39C12; -fx-text-fill: white; -fx-font-weight: bold;");
         editBtn.setOnAction(e -> loadRecipeIntoForm(recipe));
-        
+
         Button deleteBtn = new Button("Delete");
         deleteBtn.setStyle("-fx-background-color: #A04000; -fx-text-fill: white; -fx-font-weight: bold;");
-        deleteBtn.setOnAction(e -> deleteRecipe(recipe)); 
+        deleteBtn.setOnAction(e -> deleteRecipe(recipe));
 
         HBox buttonBox = new HBox(10, editBtn, deleteBtn);
-
-        card.getChildren().addAll(nameLabel, descLabel, categoryLabel, budgetLabel, timeLabel, difficultyLabel, ingredientsLabel, buttonBox);
-
-        card.setOnMouseClicked(event -> {
-                try {
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("RecipeDetails.fxml"));
-                    Parent detailRoot = loader.load();
-
-                    // Get controller and set the selected recipe
-                    RecipeDetailsController controller = loader.getController();
-                    controller.setRecipe(new Recipe(0, recipe.getName(), recipe.getIngredients(), 
-                            recipe.getDescription(), recipe.getCategory(), 
-                            recipe.getBudget(), recipe.getCookingTime(), recipe.getDifficulty(), recipe.getImageFile()), "dashboard2");
-
-                    // Replace current scene with detail scene
-                    Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                    stage.setScene(new Scene(detailRoot));
-                    stage.setTitle("Recipe Details - " + recipe.getName());
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            });
-
+        card.getChildren().add(buttonBox);
         return card;
     }
 
