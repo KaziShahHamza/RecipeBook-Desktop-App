@@ -17,4 +17,5 @@
 ## Git Workflow
 - **Never commit directly to `main`**.
 - Create a feature or refactor branch off `main` for each PR.
+- Work **commit by commit**: do not bundle multiple planned commits or PRs in one go; stop after each commit for review.
 - Keep commits small, focused, and descriptive using conventional prefixes (`chore:`, `feat:`, `refactor:`, `docs:`).

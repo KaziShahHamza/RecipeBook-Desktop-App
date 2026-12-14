@@ -28,6 +28,8 @@ src/main/
 
 ## Working Guidelines
 - Never commit directly to `main`. Always work on a dedicated branch.
+- Work **commit by commit**: complete one commit at a time, then stop and wait for user confirmation before starting the next commit or PR.
+- In a new chat without prior context, read `AGENTS.md`, `RULES.md`, `COMMIT_PLAN.md`, and check `git status` / `git log -n 5` to resume from the exact current state.
 - Follow all rules in `RULES.md` (including the 350-line file limit).
 - Follow the branch and commit roadmap in `COMMIT_PLAN.md`.
 - Keep all documentation and comments free of emojis.
