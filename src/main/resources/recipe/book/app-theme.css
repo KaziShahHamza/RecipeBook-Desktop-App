@@ -259,87 +259,36 @@
     -fx-background-color: #FFFFFF;
 }
 
+/* Custom CheckBox & RadioButton */
+.check-box, .radio-button { -fx-text-fill: #2C1810; -fx-font-size: 13px; -fx-cursor: hand; }
+.check-box .box {
+    -fx-background-color: #FFFFFF; -fx-border-color: #CBBBA8; -fx-border-width: 1.5;
+    -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 3;
+}
+.check-box:hover .box { -fx-border-color: #C84B31; -fx-background-color: #FFF5F2; }
+.check-box:selected .box { -fx-background-color: #C84B31; -fx-border-color: #C84B31; }
+.check-box:selected .mark { -fx-background-color: #FFFFFF; }
+.radio-button .radio {
+    -fx-background-color: #FFFFFF; -fx-border-color: #CBBBA8; -fx-border-width: 1.5;
+    -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 4;
+}
+.radio-button:hover .radio { -fx-border-color: #C84B31; -fx-background-color: #FFF5F2; }
+.radio-button:selected .radio { -fx-background-color: #C84B31; -fx-border-color: #C84B31; }
+.radio-button:selected .dot { -fx-background-color: #FFFFFF; -fx-background-insets: 0; }
+
 /* Buttons */
-.primary-button {
-    -fx-background-color: #C84B31;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-padding: 9 18;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
-}
-
-.primary-button:hover {
-    -fx-background-color: #A83B24;
-    -fx-effect: dropshadow(gaussian, rgba(200,75,49,0.28), 8, 0, 0, 2);
-}
-
-.primary-button:pressed {
-    -fx-scale-x: 0.96;
-    -fx-scale-y: 0.96;
-}
-
-.secondary-button {
-    -fx-background-color: #4A2E20;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-padding: 9 18;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
-}
-
-.secondary-button:hover {
-    -fx-background-color: #362016;
-    -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.22), 8, 0, 0, 2);
-}
-
-.secondary-button:pressed {
-    -fx-scale-x: 0.96;
-    -fx-scale-y: 0.96;
-}
-
-.info-button {
-    -fx-background-color: #D97706;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-padding: 9 18;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
-}
-
-.info-button:hover {
-    -fx-background-color: #B45309;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.20), 8, 0, 0, 2);
-}
-
-.info-button:pressed {
-    -fx-scale-x: 0.96;
-    -fx-scale-y: 0.96;
-}
-
-.ghost-button {
-    -fx-background-color: transparent;
-    -fx-border-color: #D8CBBF;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-text-fill: #4A2E20;
-    -fx-font-weight: bold;
-    -fx-padding: 8 16;
-    -fx-cursor: hand;
-}
-
-.ghost-button:hover {
-    -fx-background-color: #F3E9DD;
-}
-
-.danger-button {
-    -fx-background-color: #C0392B;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-padding: 9 16;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
-}
-
+.primary-button { -fx-background-color: #C84B31; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 9 18; -fx-background-radius: 8; -fx-cursor: hand; }
+.primary-button:hover { -fx-background-color: #A83B24; -fx-effect: dropshadow(gaussian, rgba(200,75,49,0.28), 8, 0, 0, 2); }
+.primary-button:pressed { -fx-scale-x: 0.96; -fx-scale-y: 0.96; }
+.primary-button .progress-indicator { -fx-progress-color: #FFFFFF; }
+.secondary-button { -fx-background-color: #4A2E20; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 9 18; -fx-background-radius: 8; -fx-cursor: hand; }
+.secondary-button:hover { -fx-background-color: #362016; -fx-effect: dropshadow(gaussian, rgba(44,24,16,0.22), 8, 0, 0, 2); }
+.secondary-button:pressed { -fx-scale-x: 0.96; -fx-scale-y: 0.96; }
+.info-button { -fx-background-color: #D97706; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 9 18; -fx-background-radius: 8; -fx-cursor: hand; }
+.info-button:hover { -fx-background-color: #B45309; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.20), 8, 0, 0, 2); }
+.info-button:pressed { -fx-scale-x: 0.96; -fx-scale-y: 0.96; }
+.ghost-button { -fx-background-color: transparent; -fx-border-color: #D8CBBF; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: #4A2E20; -fx-font-weight: bold; -fx-padding: 8 16; -fx-cursor: hand; }
+.ghost-button:hover { -fx-background-color: #F3E9DD; }
+.danger-button { -fx-background-color: #C0392B; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 9 16; -fx-background-radius: 8; -fx-cursor: hand; }
 .danger-button:hover { -fx-background-color: #992D22; }
 .danger-button:pressed { -fx-scale-x: 0.96; -fx-scale-y: 0.96; }

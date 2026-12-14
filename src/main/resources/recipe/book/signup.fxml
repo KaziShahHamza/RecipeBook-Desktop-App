@@ -27,7 +27,7 @@
             <PasswordField fx:id="passwordField" onAction="#handleSignup" prefHeight="40.0" promptText="Password" styleClass="input-field" />
         </VBox>
 
-        <Button defaultButton="true" maxWidth="Infinity" onAction="#handleSignup" prefHeight="40.0"
+        <Button fx:id="signupButton" defaultButton="true" maxWidth="Infinity" onAction="#handleSignup" prefHeight="40.0"
                 styleClass="primary-button" text="Sign Up" />
 
         <Button maxWidth="Infinity" onAction="#handleBackToLogin" prefHeight="38.0"

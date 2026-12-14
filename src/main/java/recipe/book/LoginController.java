@@ -1,30 +1,22 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package recipe.book;
 
-/**
- *
- * @author LAPTOPBD
- */
-
 import java.util.Optional;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 import recipe.book.dao.UserDAO;
 import recipe.book.util.UIHelper;
 
+/**
+ * Controller for the Login view with asynchronous authentication and loading feedback.
+ */
 public class LoginController {
+
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private Label errorLabel;
@@ -34,26 +26,68 @@ public class LoginController {
 
     @FXML
     private void handleLogin(ActionEvent event) {
-        String username = usernameField.getText();
+        String username = usernameField.getText().trim();
         String password = passwordField.getText();
+        if (username.isEmpty() || password.isEmpty()) {
+            errorLabel.setText("Please enter both username and password.");
+            return;
+        }
 
-        try {
-            Optional<Integer> userIdOpt = userDAO.authenticate(username, password);
+        errorLabel.setText("");
+        setLoading(true);
+
+        Task<Optional<Integer>> authTask = new Task<>() {
+            @Override
+            protected Optional<Integer> call() throws Exception {
+                return userDAO.authenticate(username, password);
+            }
+        };
+
+        authTask.setOnSucceeded(e -> {
+            Optional<Integer> userIdOpt = authTask.getValue();
             if (userIdOpt.isEmpty()) {
+                setLoading(false);
                 errorLabel.setText("Invalid username or password.");
                 return;
             }
+            try {
+                Session.loggedInUserId = userIdOpt.get();
+                Session.loggedInUsername = username;
+                MainShellController shell = UIHelper.switchScene(
+                        loginButton, "/recipe/book/MainShell.fxml", "RecipeBook - " + username);
+                shell.initUser(username);
+            } catch (Exception ex) {
+                setLoading(false);
+                errorLabel.setText("Failed to open workspace.");
+                ex.printStackTrace();
+            }
+        });
 
-            int userId = userIdOpt.get();
-            Session.loggedInUserId = userId;
-            Session.loggedInUsername = username;
-
-            MainShellController shell = UIHelper.switchScene(
-                    event, "/recipe/book/MainShell.fxml", "RecipeBook - " + username);
-            shell.initUser(username);
-        } catch (Exception e) {
+        authTask.setOnFailed(e -> {
+            setLoading(false);
             errorLabel.setText("An error occurred. Please try again.");
-            e.printStackTrace();
+            authTask.getException().printStackTrace();
+        });
+
+        Thread thread = new Thread(authTask, "auth-login-thread");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void setLoading(boolean loading) {
+        loginButton.setDisable(loading);
+        usernameField.setDisable(loading);
+        passwordField.setDisable(loading);
+        if (loading) {
+            ProgressIndicator spinner = new ProgressIndicator();
+            spinner.setPrefSize(16, 16);
+            spinner.setMaxSize(16, 16);
+            loginButton.setGraphic(spinner);
+            loginButton.setGraphicTextGap(8);
+            loginButton.setText("Logging in...");
+        } else {
+            loginButton.setGraphic(null);
+            loginButton.setText("Login");
         }
     }
 
@@ -65,7 +99,7 @@ public class LoginController {
             e.printStackTrace();
         }
     }
-    
+
     @FXML
     private void handleViewRecipes(ActionEvent event) {
         try {
@@ -74,7 +108,7 @@ public class LoginController {
             e.printStackTrace();
         }
     }
-    
+
     @FXML
     private void handleViewCards(ActionEvent event) {
         try {
@@ -84,6 +118,4 @@ public class LoginController {
             e.printStackTrace();
         }
     }
-
-
 }
