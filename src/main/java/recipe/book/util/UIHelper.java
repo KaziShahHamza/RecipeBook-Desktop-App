@@ -111,6 +111,7 @@ public final class UIHelper {
         double height = sourceNode.getScene().getHeight() > 0 ? sourceNode.getScene().getHeight() : WINDOW_HEIGHT;
 
         root.setOpacity(0.0);
+        boostScrollSpeed(root);
         Scene newScene = new Scene(root, width, height);
         applyTheme(newScene);
         stage.setScene(newScene);

@@ -60,11 +60,7 @@ public class LoginController {
     @FXML
     private void handleSignupLink(ActionEvent event) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("signup.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("Sign Up");
-            stage.show();
+            UIHelper.switchScene(event, "/recipe/book/signup.fxml", "Sign Up");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -73,11 +69,7 @@ public class LoginController {
     @FXML
     private void handleViewRecipes(ActionEvent event) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("viewrecipes.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("View Recipes");
-            stage.show();
+            UIHelper.switchScene(event, "/recipe/book/viewrecipes.fxml", "View Recipes");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -86,12 +78,7 @@ public class LoginController {
     @FXML
     private void handleViewCards(ActionEvent event) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("recipescards.fxml"));
-            Scene scene = new Scene(root);
-            Stage stage = (Stage)((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(scene);
-            stage.setTitle("Recipe Cards");
-            stage.show();
+            UIHelper.switchScene(event, "/recipe/book/recipescards.fxml", "Recipes Gallery");
         } catch (Exception e) {
             e.printStackTrace();
         }
