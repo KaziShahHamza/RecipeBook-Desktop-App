@@ -260,6 +260,18 @@
 .card-scroll { -fx-background-color: transparent; -fx-background: #FBFBF9; -fx-border-color: transparent; -fx-padding: 4; }
 .card-scroll > .viewport { -fx-background-color: #FBFBF9; }
 
+/* Modern slim scrollbars */
+.scroll-pane .corner { -fx-background-color: transparent; }
+.scroll-bar:vertical, .scroll-bar:horizontal { -fx-background-color: transparent; -fx-padding: 2; }
+.scroll-bar:vertical { -fx-pref-width: 10px; }
+.scroll-bar:horizontal { -fx-pref-height: 10px; }
+.scroll-bar .track { -fx-background-color: transparent; -fx-border-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #D6D1C7; -fx-background-radius: 6px; -fx-background-insets: 1; }
+.scroll-bar .thumb:hover { -fx-background-color: #A8A29E; }
+.scroll-bar .thumb:pressed { -fx-background-color: #3D5A45; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; -fx-padding: 0; -fx-pref-height: 0; -fx-pref-width: 0; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-shape: ""; -fx-padding: 0; }
+
 /* Inputs */
 .input-field, .search-field, .text-area {
     -fx-background-color: #FFFFFF;
